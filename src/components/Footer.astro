@@ -1,0 +1,71 @@
+---
+import { NAV_ITEMS, SITE } from '../data/site';
+import { withBase } from '../lib/url';
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+const exploreLinks = NAV_ITEMS.filter((item) => item.href !== '/');
+---
+
+<footer class="site-footer">
+  <div class="container footer__inner">
+    <div class="footer__top">
+      <div class="footer__intro">
+        <Brand light />
+        <p class="footer__statement">把问题记下来，<br />让思考有迹可循。</p>
+        <p class="footer__note">一座慢慢生长的个人研习小站。<br />用 Markdown 写作，由 Astro 与 GitHub Pages 驱动。</p>
+      </div>
+
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h2 class="footer__heading">翻阅</h2>
+          <ul class="footer__links">
+            {
+              exploreLinks.map((item) => (
+                <li>
+                  <a href={withBase(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h2 class="footer__heading">连接</h2>
+          <ul class="footer__links">
+            <li>
+              <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+                GitHub <Icon name="arrow-up-right" size={14} />
+              </a>
+            </li>
+            <li>
+              <a href={withBase('rss.xml')}>
+                RSS 订阅 <Icon name="rss" size={14} />
+              </a>
+            </li>
+            {
+              SITE.email && (
+                <li>
+                  <a href={`mailto:${SITE.email}`}>
+                    写封信 <Icon name="mail" size={14} />
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+        <div class="footer__column footer__column--motto">
+          <h2 class="footer__heading">此刻的信条</h2>
+          <p>保持好奇，<br />诚实记录，<br />允许自己被推翻。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {SITE.since === year ? year : `${SITE.since}—${year}`} {SITE.owner} · {SITE.name}</p>
+      <p class="footer__colophon">Written slowly, kept honestly.</p>
+    </div>
+
+    <div class="footer__watermark" aria-hidden="true">{SITE.monogram} <em>{SITE.brandTail}</em></div>
+  </div>
+</footer>

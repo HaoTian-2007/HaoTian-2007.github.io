@@ -1,0 +1,128 @@
+---
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout title="这一页走丢了" description="没有找到你要访问的页面。回到首页或翻阅全部日志。" noindex>
+  <section class="not-found">
+    <div class="container not-found__inner">
+      <p class="kicker"><span>Lost in thought</span><span class="kicker__rule"></span><span>404</span></p>
+      <div class="not-found__number" aria-hidden="true">4<span>0</span>4</div>
+      <h1>这一页，大概还在思考中。</h1>
+      <p class="not-found__desc">没有找到你要访问的页面。也许链接走丢了，也许它还没被写下。<br />不如回到小站里，读一点别的。</p>
+      <div class="not-found__actions">
+        <a class="btn btn--primary" href={withBase('/')}><span>回到首页</span><Icon name="arrow-right" size={18} /></a>
+        <a class="btn btn--text" href={withBase('logs/')}><span class="btn__label">翻阅全部日志</span><Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: clamp(4rem, 10vw, 8rem) 0 clamp(2rem, 5vw, 4rem);
+  }
+
+  .not-found__inner {
+    text-align: center;
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62rem;
+    color: var(--accent-deep);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 550;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .kicker__rule {
+    width: 1.7rem;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.65;
+  }
+
+  .not-found__number {
+    margin-top: 1rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(8rem, 24vw, 17rem);
+    font-weight: 560;
+    letter-spacing: -0.08em;
+    line-height: 0.98;
+    text-shadow: 0 20px 34px rgb(29 45 37 / 0.08);
+    animation: drift 0.9s var(--ease-out) both;
+  }
+
+  .not-found__number span {
+    display: inline-grid;
+    place-items: center;
+    width: 0.82em;
+    height: 0.82em;
+    margin-inline: 0.04em;
+    color: #f7efdf;
+    background:
+      radial-gradient(circle at 78% 22%, rgb(229 150 109 / 0.4), transparent 35%),
+      linear-gradient(148deg, #244136, #152c23);
+    border-radius: 50%;
+    font-size: 0.76em;
+    font-style: italic;
+    font-weight: 430;
+    letter-spacing: 0;
+    text-shadow: none;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      inset 0 0 0 0.14em rgb(247 239 223 / 0.06),
+      0 24px 40px -22px rgb(17 39 29 / 0.65);
+    transform: translateY(-0.03em);
+  }
+
+  .not-found h1 {
+    margin-top: 1.5rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+    font-weight: 660;
+    line-height: 1.5;
+    letter-spacing: 0.035em;
+  }
+
+  .not-found__desc {
+    margin-top: 1.1rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 2.02;
+    letter-spacing: 0.02em;
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem 1.35rem;
+    margin-top: 2rem;
+  }
+
+  @keyframes drift {
+    from {
+      opacity: 0;
+      transform: translateY(1.2rem) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .not-found__desc br {
+      display: none;
+    }
+  }
+</style>

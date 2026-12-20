@@ -1,0 +1,808 @@
+---
+import Icon from '../../components/Icon.astro';
+import LogCard from '../../components/LogCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../data/site';
+import { collectTags, getPublishedLogs, toPlainText } from '../../lib/content';
+import { withBase } from '../../lib/url';
+
+const logs = await getPublishedLogs();
+const tags = collectTags(logs);
+
+const categoryCounts = CATEGORIES.map((category) => ({
+  name: category.name,
+  count: logs.filter((log) => log.data.category === category.name).length,
+}));
+for (const log of logs) {
+  if (!categoryCounts.some((category) => category.name === log.data.category)) {
+    categoryCounts.push({
+      name: log.data.category,
+      count: logs.filter((entry) => entry.data.category === log.data.category).length,
+    });
+  }
+}
+const visibleCategories = categoryCounts.filter((category) => category.count > 0);
+const searchIndexUrl = withBase('search-index.json');
+---
+
+<BaseLayout
+  title="日志"
+  description="翻阅 H·T Log 的全部科研与学习日志：按方向或标签筛选，也可以搜索标题、摘要和正文。"
+>
+  <header class="page-hero">
+    <div class="container">
+      <p class="kicker"><span class="kicker__num">The logbook</span><span class="kicker__rule"></span><span>所有记录</span></p>
+      <div class="page-hero__row">
+        <h1 class="page-hero__title">日志<span aria-hidden="true">.</span></h1>
+        <div class="page-hero__aside">
+          <p>这里收录我读过的、想过的、试过的和推翻过的。每一篇都不一定成熟，但都诚实地属于某个时刻。</p>
+          <p class="page-hero__meta"><span>{String(logs.length).padStart(2, '0')}</span> 篇记录 · 持续书写中</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="explorer-section" aria-label="搜索和筛选日志">
+    <div class="container">
+      <div class="explorer" data-explorer data-index-url={searchIndexUrl}>
+        <div class="explorer__toolbar">
+          <div class="search-field">
+            <span class="search-field__icon" aria-hidden="true"><Icon name="search" size={19} /></span>
+            <label class="visually-hidden" for="log-search">搜索日志</label>
+            <input
+              id="log-search"
+              class="search-field__input"
+              type="search"
+              name="q"
+              placeholder="搜索标题、摘要、标签或正文…"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              data-search-input
+            />
+            <kbd class="search-field__hint" aria-hidden="true">/</kbd>
+            <button class="search-field__clear" type="button" data-search-clear aria-label="清空搜索" hidden>
+              <Icon name="close" size={17} />
+            </button>
+          </div>
+          <p class="explorer__count" role="status" aria-live="polite" data-result-count>共 {logs.length} 篇记录</p>
+        </div>
+
+        <div class="explorer__filters">
+          <div class="filter-group">
+            <span class="filter-group__label" id="filter-category-label">方向</span>
+            <div class="filter-group__pills" role="group" aria-labelledby="filter-category-label">
+              <button class="filter-pill is-active" type="button" data-filter-category="all" aria-pressed="true">
+                全部 <span class="filter-pill__count">{logs.length}</span>
+              </button>
+              {
+                visibleCategories.map((category) => (
+                  <button class="filter-pill" type="button" data-filter-category={category.name} aria-pressed="false">
+                    {category.name} <span class="filter-pill__count">{category.count}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          {
+            tags.length > 0 && (
+              <div class="filter-group filter-group--tags">
+                <span class="filter-group__label" id="filter-tag-label">标签</span>
+                <div class="filter-group__pills" role="group" aria-labelledby="filter-tag-label">
+                  {tags.map((tag) => (
+                    <button class="filter-pill filter-pill--tag" type="button" data-filter-tag={tag.name} aria-pressed="false">
+                      <span class="filter-pill__hash" aria-hidden="true">#</span>
+                      {tag.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </div>
+
+        <div class="logs-grid" data-logs-grid>
+          {
+            logs.map((entry) => {
+              const { title, description, category, tags: entryTags } = entry.data;
+              const fallback = `${title} ${description} ${category} ${entryTags.join(' ')} ${toPlainText(entry.body).slice(0, 220)}`
+                .normalize('NFKC')
+                .toLowerCase();
+              return (
+                <div
+                  class="logs-item"
+                  data-log
+                  data-id={entry.id}
+                  data-category={category}
+                  data-tags={JSON.stringify(entryTags)}
+                  data-fallback={fallback}
+                >
+                  <LogCard entry={entry} />
+                </div>
+              );
+            })
+          }
+        </div>
+
+        <div class="empty-state" data-empty hidden>
+          <span class="empty-state__icon" aria-hidden="true"><Icon name="search" size={30} /></span>
+          <h2>暂时没有找到匹配的记录</h2>
+          <p>换一个关键词，或者清除筛选，再看看别的方向。</p>
+          <button class="btn btn--primary" type="button" data-reset-filters>
+            <span>清除全部筛选</span>
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+
+        <noscript>
+          <p class="explorer__noscript">搜索与筛选需要浏览器启用 JavaScript；全部日志仍完整地列在上方。</p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type State = { query: string; category: string; tag: string };
+
+  const explorer = document.querySelector<HTMLElement>('[data-explorer]');
+  if (explorer) {
+    const input = explorer.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const clearButton = explorer.querySelector<HTMLButtonElement>('[data-search-clear]')!;
+    const resetButton = explorer.querySelector<HTMLButtonElement>('[data-reset-filters]')!;
+    const countEl = explorer.querySelector<HTMLElement>('[data-result-count]')!;
+    const emptyEl = explorer.querySelector<HTMLElement>('[data-empty]')!;
+    const items = Array.from(explorer.querySelectorAll<HTMLElement>('[data-log]'));
+    const categoryButtons = Array.from(explorer.querySelectorAll<HTMLButtonElement>('[data-filter-category]'));
+    const tagButtons = Array.from(explorer.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'));
+    const total = items.length;
+
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
+    const corpus = new Map<string, string>();
+    items.forEach((item) => {
+      corpus.set(item.dataset.id ?? '', normalize(item.dataset.fallback ?? ''));
+    });
+
+    const tagsOf = (item: HTMLElement): string[] => {
+      try {
+        const parsed = JSON.parse(item.dataset.tags ?? '[]');
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (_) {
+        return [];
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const state: State = {
+      query: params.get('q') ?? '',
+      category: params.get('category') ?? 'all',
+      tag: params.get('tag') ?? '',
+    };
+    if (!categoryButtons.some((button) => button.dataset.filterCategory === state.category)) {
+      state.category = 'all';
+    }
+    if (state.tag && !tagButtons.some((button) => button.dataset.filterTag === state.tag)) {
+      state.tag = '';
+    }
+    input.value = state.query;
+
+    const hasActiveFilter = () =>
+      state.query.trim() !== '' || state.category !== 'all' || state.tag !== '';
+
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      if (state.query.trim()) next.set('q', state.query.trim());
+      if (state.category !== 'all') next.set('category', state.category);
+      if (state.tag) next.set('tag', state.tag);
+      const search = next.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`);
+    };
+
+    const applyFilters = () => {
+      const tokens = normalize(state.query).split(/\s+/).filter(Boolean);
+
+      categoryButtons.forEach((button) => {
+        const active = button.dataset.filterCategory === state.category;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+
+      tagButtons.forEach((button) => {
+        const active = button.dataset.filterTag === state.tag;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+
+      let visible = 0;
+      for (const item of items) {
+        const matchesCategory = state.category === 'all' || item.dataset.category === state.category;
+        const matchesTag = !state.tag || tagsOf(item).includes(state.tag);
+        const haystack = corpus.get(item.dataset.id ?? '') ?? '';
+        const matchesQuery = tokens.every((token) => haystack.includes(token));
+        const show = matchesCategory && matchesTag && matchesQuery;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      clearButton.hidden = state.query.length === 0;
+      const filtering = hasActiveFilter();
+      countEl.textContent = filtering
+        ? visible === 0
+          ? '没有匹配的记录'
+          : `找到 ${visible} 篇记录`
+        : `共 ${total} 篇记录`;
+      countEl.classList.toggle('is-filtering', filtering);
+      emptyEl.hidden = visible !== 0 || total === 0;
+      syncUrl();
+    };
+
+    categoryButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        state.category = button.dataset.filterCategory ?? 'all';
+        applyFilters();
+      });
+    });
+
+    tagButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = button.dataset.filterTag ?? '';
+        state.tag = state.tag === next ? '' : next;
+        applyFilters();
+      });
+    });
+
+    input.addEventListener('input', () => {
+      state.query = input.value;
+      applyFilters();
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && input.value) {
+        event.preventDefault();
+        input.value = '';
+        state.query = '';
+        applyFilters();
+      }
+    });
+
+    const clearSearch = () => {
+      input.value = '';
+      state.query = '';
+      applyFilters();
+      input.focus();
+    };
+
+    clearButton.addEventListener('click', clearSearch);
+    resetButton.addEventListener('click', () => {
+      input.value = '';
+      state.query = '';
+      state.category = 'all';
+      state.tag = '';
+      applyFilters();
+      input.focus({ preventScroll: true });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    });
+
+    // 先使用卡片上的标题、摘要与标签立即筛选；正文索引加载完成后补全全文搜索。
+    applyFilters();
+    const indexUrl = explorer.dataset.indexUrl;
+    if (indexUrl) {
+      fetch(indexUrl)
+        .then((response) => (response.ok ? response.json() : Promise.reject(new Error('index unavailable'))))
+        .then((entries: unknown) => {
+          if (!Array.isArray(entries)) return;
+          for (const entry of entries) {
+            if (entry && typeof entry === 'object' && 'id' in entry && 'text' in entry) {
+              const { id, text } = entry as { id: unknown; text: unknown };
+              if (typeof id === 'string' && typeof text === 'string') {
+                corpus.set(id, normalize(text));
+              }
+            }
+          }
+          if (state.query.trim()) applyFilters();
+        })
+        .catch(() => {
+          // 离线或加载失败时保留标题、摘要与标签搜索，不影响其他功能。
+        });
+    }
+  }
+</script>
+
+<style>
+  .page-hero {
+    padding: clamp(3.3rem, 6vw, 5.4rem) 0 clamp(2.25rem, 4vw, 3.2rem);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    color: var(--accent-deep);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 550;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .kicker__num {
+    opacity: 0.75;
+  }
+
+  .kicker__rule {
+    width: 1.7rem;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.65;
+  }
+
+  .page-hero__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem 5rem;
+    margin-top: 0.7rem;
+  }
+
+  .page-hero__title {
+    font-family: var(--font-serif);
+    font-size: clamp(3.55rem, 7vw, 5.4rem);
+    font-weight: 680;
+    line-height: 1.16;
+    letter-spacing: 0.035em;
+    white-space: nowrap;
+  }
+
+  .page-hero__title span {
+    color: var(--accent);
+    font-family: var(--font-display);
+  }
+
+  .page-hero__aside {
+    max-width: 29rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .page-hero__aside > p:first-child {
+    color: var(--ink-soft);
+    font-size: 0.955rem;
+    line-height: 2.05;
+    letter-spacing: 0.025em;
+  }
+
+  .page-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.115em;
+    line-height: 1.8;
+    text-transform: uppercase;
+  }
+
+  .page-hero__meta::before {
+    content: '';
+    width: 1.25rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .page-hero__meta span {
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .explorer-section {
+    padding-bottom: 0.5rem;
+  }
+
+  .explorer__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .search-field {
+    position: relative;
+    flex: 1 1 20rem;
+    max-width: 35rem;
+  }
+
+  .search-field__icon {
+    position: absolute;
+    top: 50%;
+    left: 1.05rem;
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: color 0.25s ease;
+  }
+
+  .search-field__input {
+    display: block;
+    width: 100%;
+    height: 3.2rem;
+    padding: 0 3.25rem 0 3.05rem;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.9rem;
+    box-shadow: var(--shadow-card);
+    font-family: var(--font-sans);
+    font-size: 0.925rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .search-field__input::placeholder {
+    color: var(--ink-muted);
+    opacity: 0.86;
+  }
+
+  .search-field__input::-webkit-search-cancel-button,
+  .search-field__input::-webkit-search-decoration {
+    display: none;
+    -webkit-appearance: none;
+  }
+
+  .search-field__input:focus {
+    border-color: var(--accent);
+    background: var(--paper-raised);
+    box-shadow:
+      0 0 0 4px var(--accent-soft),
+      var(--shadow-card);
+  }
+
+  .search-field:focus-within .search-field__icon {
+    color: var(--accent);
+  }
+
+  .search-field__hint {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.4rem;
+    color: var(--ink-muted);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1;
+    transform: translateY(-50%);
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .search-field:focus-within .search-field__hint {
+    opacity: 0;
+  }
+
+  .search-field__clear {
+    position: absolute;
+    top: 50%;
+    right: 0.58rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--ink-soft);
+    background: var(--paper-soft);
+    border: 0;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .search-field__clear[hidden] {
+    display: none;
+  }
+
+  .search-field__clear:hover {
+    color: var(--accent-deep);
+    background: var(--accent-soft);
+  }
+
+  .explorer__count {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    letter-spacing: 0.08em;
+    line-height: 1.8;
+    white-space: nowrap;
+  }
+
+  .explorer__count.is-filtering {
+    color: var(--accent-deep);
+  }
+
+  .explorer__filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.92rem;
+    padding-top: 1.35rem;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .filter-group__label {
+    flex: 0 0 2.45rem;
+    padding-top: 0.42rem;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    line-height: 1.6;
+  }
+
+  .filter-group__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.38rem 0.88rem;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.035em;
+    line-height: 1.65;
+    white-space: nowrap;
+    transition:
+      color 0.22s ease,
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      transform 0.3s var(--ease-out);
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    background: var(--paper-raised);
+    border-color: var(--line-strong);
+  }
+
+  .filter-pill__count {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    font-weight: 450;
+    opacity: 0.8;
+  }
+
+  .filter-pill.is-active {
+    color: var(--paper-raised);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .filter-pill.is-active .filter-pill__count {
+    color: var(--paper-raised);
+    opacity: 0.68;
+  }
+
+  .filter-pill--tag {
+    padding: 0.3rem 0.78rem;
+    font-size: 0.775rem;
+    background: color-mix(in srgb, var(--paper-raised) 46%, transparent);
+  }
+
+  .filter-pill__hash {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    opacity: 0.86;
+  }
+
+  .filter-pill--tag.is-active .filter-pill__hash {
+    color: inherit;
+    opacity: 0.8;
+  }
+
+  .logs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    margin-top: 2.35rem;
+  }
+
+  .logs-item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .logs-item[hidden] {
+    display: none;
+  }
+
+  .logs-item > :global(*) {
+    width: 100%;
+    animation: log-appear 0.62s var(--ease-out) both;
+  }
+
+  .empty-state {
+    margin-top: 2.35rem;
+    padding: clamp(3rem, 7vw, 5rem) 1.5rem;
+    text-align: center;
+    background: color-mix(in srgb, var(--paper-raised) 62%, transparent);
+    border: 1px dashed var(--line-strong);
+    border-radius: 1.1rem;
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-state__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 4.35rem;
+    height: 4.35rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 50%;
+  }
+
+  .empty-state h2 {
+    margin-top: 1.3rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .empty-state p {
+    margin-top: 0.65rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.9;
+  }
+
+  .empty-state .btn {
+    margin-top: 1.6rem;
+  }
+
+  .explorer__noscript {
+    margin-top: 1.5rem;
+    padding: 0.8rem 1rem;
+    color: var(--ink-soft);
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  @keyframes log-appear {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .page-hero__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .page-hero__aside {
+      max-width: 34rem;
+      padding-bottom: 0;
+    }
+
+    .logs-grid {
+      gap: 1.15rem;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .logs-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .page-hero {
+      padding-top: 2.6rem;
+      padding-bottom: 2rem;
+    }
+
+    .page-hero__title {
+      font-size: clamp(3.2rem, 16vw, 4.4rem);
+    }
+
+    .search-field {
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    .search-field__input {
+      height: 3.05rem;
+      font-size: 0.875rem;
+    }
+
+    .search-field__hint {
+      display: none;
+    }
+
+    .explorer__count {
+      margin-left: 0;
+    }
+
+    .filter-group {
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .filter-group__label {
+      flex-basis: auto;
+      padding-top: 0;
+      font-size: 0.71rem;
+    }
+
+    .filter-group__pills {
+      gap: 0.42rem;
+    }
+
+    .filter-pill {
+      padding: 0.34rem 0.78rem;
+      font-size: 0.8rem;
+    }
+
+    .logs-grid {
+      margin-top: 1.85rem;
+    }
+  }
+</style>

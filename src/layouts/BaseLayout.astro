@@ -1,0 +1,151 @@
+---
+import '@fontsource-variable/newsreader/index.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/noto-serif-sc/index.css';
+import '@fontsource-variable/noto-sans-sc/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  tags?: string[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = 'og-cover.png',
+  type = 'website',
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+  tags = [],
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(withBase(image).replace(/^\//, ''), Astro.site);
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="author" content={SITE.owner} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} · 日志订阅`} href={withBase('rss.xml')} />
+    <link rel="sitemap" href={withBase('sitemap-index.xml')} />
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111815" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} · ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        try {
+          const saved = localStorage.getItem('htlog-theme');
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'dark' || saved === 'light' ? saved : systemDark ? 'dark' : 'light';
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+        } catch (_) {
+          root.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      const root = document.documentElement;
+      const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+      const syncThemeButtons = () => {
+        const dark = root.dataset.theme === 'dark';
+        themeButtons.forEach((button) => {
+          button.setAttribute('aria-label', dark ? '切换到浅色外观' : '切换到深色外观');
+          button.setAttribute('title', dark ? '切换到浅色外观' : '切换到深色外观');
+        });
+      };
+      syncThemeButtons();
+      themeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          root.style.colorScheme = next;
+          try {
+            localStorage.setItem('htlog-theme', next);
+          } catch (_) {}
+          syncThemeButtons();
+        });
+      });
+
+      const navToggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+      const nav = document.getElementById('site-nav');
+      const setNav = (open: boolean) => {
+        if (!navToggle || !nav) return;
+        nav.classList.toggle('is-open', open);
+        navToggle.classList.toggle('is-open', open);
+        navToggle.setAttribute('aria-expanded', String(open));
+        navToggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+      };
+      navToggle?.addEventListener('click', () => {
+        setNav(!nav?.classList.contains('is-open'));
+      });
+      nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setNav(false)));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setNav(false);
+      });
+      document.addEventListener('click', (event) => {
+        if (!nav?.classList.contains('is-open')) return;
+        const target = event.target as Node;
+        if (!nav.contains(target) && !navToggle?.contains(target)) setNav(false);
+      });
+      window.matchMedia('(min-width: 901px)').addEventListener('change', (event) => {
+        if (event.matches) setNav(false);
+      });
+    </script>
+  </body>
+</html>

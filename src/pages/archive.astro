@@ -1,0 +1,529 @@
+---
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCategory, getPublishedLogs, getYear, type LogEntry } from '../lib/content';
+import { logUrl, withBase } from '../lib/url';
+
+const logs = await getPublishedLogs();
+const years: { year: string; entries: LogEntry[] }[] = [];
+for (const log of logs) {
+  const year = getYear(log.data.date);
+  const group = years.find((item) => item.year === year);
+  if (group) group.entries.push(log);
+  else years.push({ year, entries: [log] });
+}
+---
+
+<BaseLayout
+  title="归档"
+  description="按时间回看 H·T Log 的全部科研与学习日志，从最近的一篇一路翻到起点。"
+>
+  <header class="archive-hero">
+    <div class="container">
+      <p class="kicker"><span class="kicker__num">Archive</span><span class="kicker__rule"></span><span>时间索引</span></p>
+      <div class="archive-hero__row">
+        <h1 class="archive-hero__title">归档<span aria-hidden="true">.</span></h1>
+        <div class="archive-hero__aside">
+          <p>时间不会替我们记住什么，但写下来的文字可以。这里按年份收好每一篇日志，想回头看看时，随时来翻。</p>
+          <p class="archive-hero__meta">
+            <span>{String(logs.length).padStart(2, '0')}</span> 篇记录 · {years.length > 1 ? `跨 ${years.length} 个年份` : `${years[0]?.year ?? ''} 年`}
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="archive-section" aria-label="按年份归档的日志">
+    <div class="container">
+      {
+        years.length > 0 ? (
+          <div class="years">
+            {years.map((group) => (
+              <section class="year-group" aria-labelledby={`year-${group.year}`}>
+                <div class="year-heading">
+                  <p class="year-heading__eyebrow">Year</p>
+                  <h2 id={`year-${group.year}`} class="year-heading__number">{group.year}</h2>
+                  <p class="year-heading__count">{String(group.entries.length).padStart(2, '0')} 篇记录</p>
+                </div>
+                <ol class="year-entries">
+                  {group.entries.map((entry) => {
+                    const { title, description, date, category, sample, tags } = entry.data;
+                    const meta = getCategory(category);
+                    const [, month, day] = date.split('-');
+                    return (
+                      <li class="entry" data-tone={meta.tone}>
+                        <a class="entry__link" href={logUrl(entry.id)}>
+                          <time class="entry__date" datetime={date} aria-label={`${month} 月 ${day} 日`}>
+                            <span class="entry__day">{day}</span>
+                            <span class="entry__month">{Number(month)} 月</span>
+                          </time>
+                          <span class="entry__body">
+                            <span class="entry__meta">
+                              <span class="entry__category"><i aria-hidden="true"></i>{meta.name}</span>
+                              {sample && <span class="sample-badge">示例</span>}
+                              <span class="entry__tags">{tags.slice(0, 2).map((tag) => `#${tag}`).join('  ')}</span>
+                            </span>
+                            <strong class="entry__title">{title}</strong>
+                            <span class="entry__desc">{description}</span>
+                          </span>
+                          <span class="entry__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={19} /></span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div class="archive-empty">
+            <p>时间线还在等待第一笔记录。</p>
+            <a class="btn btn--text" href={withBase('/')}><span class="btn__label">回到首页</span></a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-hero {
+    padding: clamp(3.3rem, 6vw, 5.4rem) 0 clamp(2.45rem, 4.4vw, 3.4rem);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    color: var(--accent-deep);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 550;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .kicker__num {
+    opacity: 0.75;
+  }
+
+  .kicker__rule {
+    width: 1.7rem;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.65;
+  }
+
+  .archive-hero__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem 5rem;
+    margin-top: 0.7rem;
+  }
+
+  .archive-hero__title {
+    font-family: var(--font-serif);
+    font-size: clamp(3.55rem, 7vw, 5.4rem);
+    font-weight: 680;
+    line-height: 1.16;
+    letter-spacing: 0.035em;
+    white-space: nowrap;
+  }
+
+  .archive-hero__title span {
+    color: var(--accent);
+    font-family: var(--font-display);
+  }
+
+  .archive-hero__aside {
+    max-width: 29rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .archive-hero__aside > p:first-child {
+    color: var(--ink-soft);
+    font-size: 0.955rem;
+    line-height: 2.05;
+    letter-spacing: 0.025em;
+  }
+
+  .archive-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.115em;
+    line-height: 1.8;
+    text-transform: uppercase;
+  }
+
+  .archive-hero__meta::before {
+    content: '';
+    width: 1.25rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .archive-hero__meta span {
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .years {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .year-group {
+    display: grid;
+    grid-template-columns: minmax(10.5rem, 0.29fr) minmax(0, 1fr);
+    gap: clamp(1.8rem, 5vw, 5rem);
+    padding: clamp(2.2rem, 4.2vw, 3.4rem) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .year-heading {
+    position: sticky;
+    top: calc(var(--header-height) + 2.3rem);
+    align-self: start;
+    padding-top: 0.2rem;
+  }
+
+  .year-heading__eyebrow {
+    color: var(--accent-deep);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 550;
+    letter-spacing: 0.19em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .year-heading__number {
+    margin-top: 0.35rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(3.65rem, 6vw, 5.1rem);
+    font-style: italic;
+    font-weight: 430;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+  }
+
+  .year-heading__count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    margin-top: 0.85rem;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.765rem;
+    letter-spacing: 0.07em;
+    line-height: 1.7;
+  }
+
+  .year-heading__count::before {
+    content: '';
+    width: 1.1rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .year-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .entry {
+    --tone: #a9462e;
+    --tone-soft: #f2ddd2;
+    --tone-line: rgb(169 70 46 / 0.28);
+  }
+
+  .entry[data-tone='teal'] {
+    --tone: #286a5d;
+    --tone-soft: #dcebe5;
+    --tone-line: rgb(40 106 93 / 0.28);
+  }
+
+  .entry[data-tone='ochre'] {
+    --tone: #8a621c;
+    --tone-soft: #f1e6c8;
+    --tone-line: rgb(138 98 28 / 0.3);
+  }
+
+  .entry[data-tone='plum'] {
+    --tone: #6b517c;
+    --tone-soft: #ece1ef;
+    --tone-line: rgb(107 81 124 / 0.28);
+  }
+
+  :global([data-theme='dark']) .entry {
+    --tone: #eb9a7e;
+    --tone-soft: rgb(235 154 126 / 0.13);
+    --tone-line: rgb(235 154 126 / 0.36);
+  }
+
+  :global([data-theme='dark']) .entry[data-tone='teal'] {
+    --tone: #76c5b2;
+    --tone-soft: rgb(118 197 178 / 0.13);
+    --tone-line: rgb(118 197 178 / 0.34);
+  }
+
+  :global([data-theme='dark']) .entry[data-tone='ochre'] {
+    --tone: #dfba70;
+    --tone-soft: rgb(223 186 112 / 0.13);
+    --tone-line: rgb(223 186 112 / 0.34);
+  }
+
+  :global([data-theme='dark']) .entry[data-tone='plum'] {
+    --tone: #c8aae0;
+    --tone-soft: rgb(200 170 224 / 0.13);
+    --tone-line: rgb(200 170 224 / 0.34);
+  }
+
+  .entry__link {
+    display: grid;
+    grid-template-columns: 3.45rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1.2rem;
+    margin-inline: -1.1rem;
+    padding: 1.35rem 1.1rem 1.45rem;
+    border-radius: 1rem;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+  }
+
+  .entry__link:hover {
+    background: color-mix(in srgb, var(--paper-raised) 76%, transparent);
+  }
+
+  .entry__link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .entry + .entry {
+    border-top: 1px solid var(--line);
+  }
+
+  .entry__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.05rem;
+    padding-top: 0.08rem;
+    text-decoration: none;
+  }
+
+  .entry__day {
+    color: var(--tone);
+    font-family: var(--font-display);
+    font-size: 2.18rem;
+    font-weight: 480;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .entry__month {
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.685rem;
+    font-weight: 450;
+    letter-spacing: 0.08em;
+    line-height: 1.65;
+  }
+
+  .entry__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.34rem 0.65rem;
+  }
+
+  .entry__category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--tone);
+    font-family: var(--font-sans);
+    font-size: 0.755rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    line-height: 1.6;
+  }
+
+  .entry__category i {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 3px var(--tone-soft);
+  }
+
+  .entry__tags {
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.71rem;
+    font-weight: 450;
+    letter-spacing: 0.025em;
+    line-height: 1.7;
+  }
+
+  .entry__title {
+    margin-top: 0.55rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.24rem, 2vw, 1.51rem);
+    font-weight: 650;
+    line-height: 1.58;
+    letter-spacing: 0.023em;
+    text-wrap: pretty;
+    transition: color 0.24s ease;
+  }
+
+  .entry__link:hover .entry__title {
+    color: var(--tone);
+  }
+
+  .entry__desc {
+    margin-top: 0.43rem;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    font-weight: 400;
+    line-height: 1.92;
+    letter-spacing: 0.018em;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .entry__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    margin-top: 0.3rem;
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    transition:
+      color 0.28s ease,
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      transform 0.4s var(--ease-out);
+  }
+
+  .entry__link:hover .entry__arrow {
+    color: #fff9f1;
+    background: var(--tone);
+    border-color: var(--tone);
+    transform: translate(2px, -2px);
+  }
+
+  :global([data-theme='dark']) .entry__link:hover .entry__arrow {
+    color: #15221c;
+  }
+
+  .archive-empty {
+    padding: 4rem 1rem;
+    text-align: center;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 860px) {
+    .archive-hero__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .archive-hero__aside {
+      max-width: 34rem;
+      padding-bottom: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .year-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      padding: 2rem 0 2.3rem;
+    }
+
+    .year-heading {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem 0.8rem;
+    }
+
+    .year-heading__eyebrow {
+      flex-basis: 100%;
+    }
+
+    .year-heading__number {
+      margin-top: 0;
+      font-size: 3.4rem;
+    }
+
+    .year-heading__count {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .archive-hero {
+      padding-top: 2.6rem;
+      padding-bottom: 2rem;
+    }
+
+    .archive-hero__title {
+      font-size: clamp(3.2rem, 16vw, 4.4rem);
+    }
+
+    .entry__link {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      gap: 0.9rem;
+      margin-inline: -0.35rem;
+      padding: 1.15rem 0.45rem 1.25rem;
+    }
+
+    .entry__day {
+      font-size: 1.82rem;
+    }
+
+    .entry__arrow {
+      display: none;
+    }
+
+    .entry__tags {
+      display: none;
+    }
+
+    .entry__title {
+      font-size: 1.22rem;
+      line-height: 1.62;
+    }
+
+    .entry__desc {
+      font-size: 0.83rem;
+      line-height: 1.88;
+    }
+  }
+</style>

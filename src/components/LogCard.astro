@@ -1,0 +1,317 @@
+---
+import type { LogEntry } from '../lib/content';
+import { formatDate, getCategory } from '../lib/content';
+import { logUrl } from '../lib/url';
+import { splitTitle } from '../lib/title';
+import Icon from './Icon.astro';
+
+interface Props {
+  entry: LogEntry;
+  eager?: boolean;
+}
+
+const { entry } = Astro.props;
+const { title, description, date, category, tags, sample } = entry.data;
+const meta = getCategory(category);
+const titleParts = splitTitle(title);
+---
+
+<article class="log-card" data-tone={meta.tone}>
+  <div class="log-card__top">
+    <div class="log-card__meta">
+      <span class="log-card__category">
+        <span class="log-card__dot" aria-hidden="true"></span>
+        {meta.name}
+      </span>
+      {sample && <span class="sample-badge">示例</span>}
+    </div>
+    <time class="log-card__date" datetime={date}>{formatDate(date, 'numeric')}</time>
+  </div>
+
+  <h3 class="log-card__title">
+    <a class="log-card__link" href={logUrl(entry.id)}>{titleParts.map((part) => /^\s+$/.test(part) ? <span class="log-card__gap">{' '}</span> : <span class="log-card__word">{part}</span>)}</a>
+  </h3>
+
+  <p class="log-card__desc">{description}</p>
+
+  <div class="log-card__footer">
+    <ul class="log-card__tags" aria-label="标签">
+      {
+        tags.slice(0, 3).map((tag) => (
+          <li>
+            <span aria-hidden="true">#</span>
+            {tag}
+          </li>
+        ))
+      }
+    </ul>
+    <span class="log-card__arrow" aria-hidden="true">
+      <Icon name="arrow-up-right" size={18} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .log-card {
+    --tone: #a9462e;
+    --tone-soft: #f2ddd2;
+    --tone-line: rgb(169 70 46 / 0.28);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.65rem 1.65rem 1.45rem;
+    overflow: hidden;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 1.05rem;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 0.5s var(--ease-out),
+      border-color 0.35s ease,
+      box-shadow 0.5s var(--ease-out);
+  }
+
+  .log-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1.65rem;
+    width: 2.35rem;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--tone);
+    transition: width 0.45s var(--ease-out);
+  }
+
+  .log-card[data-tone='teal'] {
+    --tone: #286a5d;
+    --tone-soft: #dcebe5;
+    --tone-line: rgb(40 106 93 / 0.28);
+  }
+
+  .log-card[data-tone='ochre'] {
+    --tone: #8a621c;
+    --tone-soft: #f1e6c8;
+    --tone-line: rgb(138 98 28 / 0.3);
+  }
+
+  .log-card[data-tone='plum'] {
+    --tone: #6b517c;
+    --tone-soft: #ece1ef;
+    --tone-line: rgb(107 81 124 / 0.28);
+  }
+
+  :global([data-theme='dark']) .log-card {
+    --tone: #eb9a7e;
+    --tone-soft: rgb(235 154 126 / 0.14);
+    --tone-line: rgb(235 154 126 / 0.38);
+  }
+
+  :global([data-theme='dark']) .log-card[data-tone='teal'] {
+    --tone: #76c5b2;
+    --tone-soft: rgb(118 197 178 / 0.13);
+    --tone-line: rgb(118 197 178 / 0.36);
+  }
+
+  :global([data-theme='dark']) .log-card[data-tone='ochre'] {
+    --tone: #dfba70;
+    --tone-soft: rgb(223 186 112 / 0.13);
+    --tone-line: rgb(223 186 112 / 0.36);
+  }
+
+  :global([data-theme='dark']) .log-card[data-tone='plum'] {
+    --tone: #c8aae0;
+    --tone-soft: rgb(200 170 224 / 0.13);
+    --tone-line: rgb(200 170 224 / 0.36);
+  }
+
+  .log-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--tone-line);
+    box-shadow: var(--shadow-float);
+  }
+
+  .log-card:hover::before {
+    width: 4.6rem;
+  }
+
+  .log-card:has(.log-card__link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .log-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.8rem;
+  }
+
+  .log-card__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.48rem;
+  }
+
+  .log-card__category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    color: var(--tone);
+    font-family: var(--font-sans);
+    font-size: 0.79rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+  }
+
+  .log-card__dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 3px var(--tone-soft);
+  }
+
+  .log-card__date {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 450;
+    letter-spacing: 0.055em;
+    white-space: nowrap;
+  }
+
+  .log-card__title {
+    margin-top: 1.35rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.38rem, 1.85vw, 1.62rem);
+    font-weight: 650;
+    line-height: 1.52;
+    letter-spacing: 0.012em;
+    text-wrap: balance;
+  }
+
+  .log-card__link {
+    color: var(--ink);
+    text-decoration: none;
+    background-image: linear-gradient(var(--tone), var(--tone));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 1.5px;
+    transition:
+      color 0.25s ease,
+      background-size 0.45s var(--ease-out);
+  }
+
+  .log-card__word {
+    display: inline-block;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .log-card__gap {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  .log-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .log-card__link:focus-visible {
+    outline: none;
+  }
+
+  .log-card:hover .log-card__link {
+    background-size: 100% 1.5px;
+  }
+
+  .log-card__desc {
+    flex: 1;
+    margin-top: 0.86rem;
+    color: var(--ink-soft);
+    font-size: 0.905rem;
+    font-weight: 400;
+    line-height: 1.92;
+    letter-spacing: 0.012em;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  .log-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.55rem;
+    padding-top: 1.05rem;
+    border-top: 1px dashed var(--line);
+  }
+
+  .log-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.78rem;
+    list-style: none;
+    color: var(--ink-muted);
+    font-size: 0.755rem;
+    font-weight: 450;
+    letter-spacing: 0.025em;
+    line-height: 1.75;
+  }
+
+  .log-card__tags span {
+    margin-right: 0.13em;
+    color: var(--tone);
+    opacity: 0.82;
+  }
+
+  .log-card__arrow {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.15rem;
+    height: 2.15rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--tone);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      transform 0.45s var(--ease-out);
+  }
+
+  .log-card:hover .log-card__arrow {
+    background: var(--tone);
+    border-color: var(--tone);
+    color: #fff9f1;
+    transform: rotate(6deg);
+  }
+
+  :global([data-theme='dark']) .log-card:hover .log-card__arrow {
+    color: #15221c;
+  }
+
+  @media (max-width: 640px) {
+    .log-card {
+      padding: 1.45rem 1.35rem 1.3rem;
+    }
+
+    .log-card::before {
+      left: 1.35rem;
+    }
+  }
+</style>
