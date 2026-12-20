@@ -43,32 +43,32 @@ export const CATEGORIES: Category[] = [
     en: 'Reading Notes',
     tone: 'clay',
     icon: 'book-open',
-    description: '读论文，记下问题、方法与证据。',
-    prompt: '核心问题是什么？',
+    description: '读一些乱七八糟的论文',
+    prompt: '获得一些神秘idea',
   },
   {
     name: '学习笔记',
     en: 'Learning Notes',
     tone: 'teal',
     icon: 'pen-line',
-    description: '把似懂非懂的地方写清楚。',
-    prompt: '能否用自己的话讲明白？',
+    description: '目前正在更Games202',
+    prompt: '对不起我真的很喜欢纸笔...',
   },
   {
     name: '实验记录',
     en: 'Lab Notes',
     tone: 'ochre',
     icon: 'flask',
-    description: '记下配置、现象与失败。',
-    prompt: '这次实验能复现吗？',
+    description: '给导儿打工中',
+    prompt: '（摸摸蓝色大肥鱼）',
   },
   {
     name: '思考复盘',
     en: 'Reflections',
     tone: 'plum',
     icon: 'compass',
-    description: '整理想法，给下一步留个路标。',
-    prompt: '什么改变了我的想法？',
+    description: '说一些梦话',
+    prompt: '阿巴阿巴阿巴...',
   },
 ];
 
@@ -101,12 +101,12 @@ export const ABOUT = {
   title: '你好，我是 Hattie。',
   lead: '欢迎来到 H·T Log。',
   paragraphs: [
-    '我是 Hattie，目前专注于计算机图形学中的三维重建。',
-    '这里记录我的文献阅读、学习推导、实验过程与阶段性思考。它们未必成熟，但都是真实思考的切片。',
-    '如果恰好对你有帮助，欢迎交流。也欢迎去 GitHub 找到我。',
+    '我是 Hattie（呃呃五分钟前刚起的英文名），最近正在啃食三维重建。',
+    '专门弄了一个网站来记录一些自言自语（好吧其实是为了装13），目前东西有点少但我会努力的！',
+    '如果恰好能帮到你真是太好了！欢迎来 GitHub 找我玩~',
   ],
   motto: '保持好奇，认真记录。',
-  keywords: ['三维重建', '计算机图形学', '持续学习', '认真记录'],
+  keywords: ['三维重建', '计算机图形学', 'SLAM', '3DGS'],
 };
 
 export const HERO = {
