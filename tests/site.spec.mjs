@@ -167,6 +167,8 @@ await test('响应式：1440 / 1024 / 768 / 390 / 360 宽度下没有横向溢�
     for (const route of routes) {
       // 这一步只检查布局与字体渲染；远程验收时不必等待所有网络连接空闲。
       const { page } = await open(context, route, undefined, 'load');
+      // 入场动画会短暂位移；检查静态布局时先关闭动画，避免把过渡帧误判为溢出。
+      await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
       const metrics = await page.evaluate(() => ({
         viewport: window.innerWidth,
         docWidth: document.documentElement.scrollWidth,
@@ -180,6 +182,41 @@ await test('响应式：1440 / 1024 / 768 / 390 / 360 宽度下没有横向溢�
     }
     await context.close();
   }
+});
+
+await test('首页改版：欢迎标题、喜欢的话、科研方向卡片、简洁布局与华文中宋字体栈', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
+  const errors = [];
+  const { page } = await open(context, '/', errors);
+
+  const heading = (await page.locator('h1').innerText()).replace(/\s+/g, '');
+  assert.equal(heading, 'Hi！这里是HTLog。');
+  const quote = await page.locator('.hero__quote').innerText();
+  assert.ok(quote.includes('料青山略输我峥嵘，'));
+  assert.ok(quote.includes('判江河亦低我磅礴'));
+
+  const focusCard = page.locator('.focus-card');
+  assert.equal(await focusCard.count(), 1);
+  const focusText = (await focusCard.textContent()).replace(/\s+/g, ' ');
+  for (const text of ['当前研究方向', '三维重建', '3D Reconstruction', '计算机图形学', 'Computer Graphics']) {
+    assert.ok(focusText.includes(text), `研究方向卡片缺少：${text}`);
+  }
+  assert.equal(await page.locator('.focus-card .mesh').count(), 1);
+  assert.equal(await page.locator('.directions__nav .direction').count(), 4);
+
+  const homeText = await page.locator('main').innerText();
+  for (const oldText of ['把问题记下来', '让思考有迹可循', '知识的地图', '四条线索', 'Recorded with care']) {
+    assert.ok(!homeText.includes(oldText), `首页不应再出现旧文案：${oldText}`);
+  }
+  assert.equal(await page.locator('.hero__foot').count(), 0);
+  assert.equal(await page.locator('.themes').count(), 0);
+
+  const fontStack = await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily);
+  assert.ok(fontStack.includes('STZhongsong'), '首页标题应优先使用华文中宋');
+  const quoteFont = await page.locator('.hero__quote').evaluate((el) => getComputedStyle(el).fontFamily);
+  assert.ok(quoteFont.includes('STZhongsong'), '诗句应优先使用华文中宋');
+  assert.deepEqual(errors, []);
+  await context.close();
 });
 
 await test('外观切换：深色模式生效、记忆选择并在刷新后保持', async () => {

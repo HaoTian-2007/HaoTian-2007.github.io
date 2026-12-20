@@ -5,9 +5,10 @@
 :root {
   color-scheme: light;
 
-  --font-serif: 'Newsreader Variable', 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
-  --font-sans: 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --font-display: 'Newsreader Variable', 'Noto Serif SC Variable', Georgia, serif;
+  /* 华文中宋优先：已安装它的设备直接使用；其他设备自动回退到开源的思源宋体 / 思源黑体。 */
+  --font-serif: 'STZhongsong', '华文中宋', 'Newsreader Variable', 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-sans: 'STZhongsong', '华文中宋', 'Noto Sans SC Variable', 'Noto Serif SC Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Newsreader Variable', 'STZhongsong', '华文中宋', 'Noto Serif SC Variable', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
   --paper: #f4efe4;
@@ -533,7 +534,7 @@ hr {
   --logo-ring: var(--footer-bg);
 
   position: relative;
-  margin-top: clamp(5.5rem, 10vw, 9rem);
+  margin-top: clamp(4.25rem, 7.5vw, 6.5rem);
   overflow: hidden;
   background: var(--footer-bg);
   color: var(--footer-ink);
@@ -546,33 +547,35 @@ hr {
 
 .footer__top {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.6fr);
-  gap: clamp(3rem, 7vw, 7.5rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(3rem, 8vw, 8rem);
   align-items: start;
 }
 
 .footer__statement {
-  margin-top: 2.15rem;
+  margin-top: 1.95rem;
   color: var(--footer-ink);
   font-family: var(--font-serif);
-  font-size: clamp(1.95rem, 3.1vw, 2.72rem);
-  font-weight: 480;
-  line-height: 1.42;
-  letter-spacing: 0.015em;
+  font-size: clamp(1.85rem, 2.85vw, 2.48rem);
+  font-weight: 500;
+  line-height: 1.46;
+  letter-spacing: 0.035em;
 }
 
 .footer__note {
-  margin-top: 1.45rem;
+  margin-top: 1.2rem;
   color: var(--footer-muted);
   font-size: 0.835rem;
-  line-height: 2;
-  letter-spacing: 0.025em;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
 }
 
 .footer__columns {
   display: grid;
-  grid-template-columns: 0.82fr 0.92fr 1.15fr;
-  gap: clamp(1.75rem, 3vw, 3.25rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.75rem);
+  width: 100%;
+  max-width: 31rem;
   padding-top: 0.6rem;
 }
 
@@ -617,14 +620,6 @@ hr {
   opacity: 0.65;
 }
 
-.footer__column--motto p {
-  color: var(--footer-muted);
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
-  line-height: 2.12;
-  letter-spacing: 0.06em;
-}
-
 .footer__bottom {
   position: relative;
   z-index: 1;
@@ -633,7 +628,7 @@ hr {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 2rem;
-  margin-top: clamp(3.2rem, 6vw, 4.75rem);
+  margin-top: clamp(2.7rem, 5vw, 3.9rem);
   padding-top: 1.5rem;
   border-top: 1px solid var(--footer-line);
   color: var(--footer-muted);
@@ -678,7 +673,7 @@ hr {
   }
 
   .footer__columns {
-    max-width: 43rem;
+    max-width: 31rem;
   }
 }
 
@@ -780,19 +775,6 @@ hr {
   .footer__columns {
     grid-template-columns: 1fr 1fr;
     gap: 2.35rem 1.5rem;
-  }
-
-  .footer__column--motto {
-    grid-column: 1 / -1;
-    padding-top: 0.25rem;
-  }
-
-  .footer__column--motto p br {
-    display: none;
-  }
-
-  .footer__column--motto p {
-    line-height: 2;
   }
 
   .footer__bottom {

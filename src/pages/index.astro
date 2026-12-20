@@ -2,7 +2,7 @@
 import Icon from '../components/Icon.astro';
 import LogCard from '../components/LogCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CATEGORIES, HERO } from '../data/site';
+import { CATEGORIES, HERO, RESEARCH } from '../data/site';
 import { getPublishedLogs } from '../lib/content';
 import { withBase } from '../lib/url';
 
@@ -13,18 +13,6 @@ const logsUrl = withBase('logs/');
 
 const secondLine = HERO.titleLines[1];
 const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
-
-const categories = CATEGORIES.map((category) => ({
-  ...category,
-  count: logs.filter((log) => log.data.category === category.name).length,
-}));
-
-const steps = [
-  { num: '01', zh: '观察', en: 'Observe' },
-  { num: '02', zh: '提问', en: 'Question' },
-  { num: '03', zh: '验证', en: 'Verify' },
-  { num: '04', zh: '复盘', en: 'Reflect' },
-];
 ---
 
 <BaseLayout>
@@ -47,7 +35,10 @@ const steps = [
           </span>
         </h1>
 
-        <p class="hero__intro">{HERO.intro}</p>
+        <p class="hero__quote">
+          <span class="hero__quote-mark" aria-hidden="true">“</span>
+          <span>{HERO.quoteLines[0]}<br />{HERO.quoteLines[1]}</span>
+        </p>
 
         <div class="hero__actions">
           <a class="btn btn--primary" href={logsUrl}>
@@ -55,15 +46,9 @@ const steps = [
             <Icon name="arrow-up-right" size={18} />
           </a>
           <a class="btn btn--text" href={withBase('about/')}>
-            <span class="btn__label">这座小站的故事</span>
+            <span class="btn__label">关于我</span>
             <Icon name="arrow-right" size={17} />
           </a>
-        </div>
-
-        <div class="hero__foot">
-          <span class="hero__foot-label">Recorded with care</span>
-          <span class="hero__foot-line" aria-hidden="true"></span>
-          <span class="hero__foot-text">阅读 · 推演 · 实验 · 复盘</span>
         </div>
       </div>
 
@@ -73,38 +58,95 @@ const steps = [
         <Icon name="spark" size={38} class="hero__spark" />
         <span class="hero__ring" aria-hidden="true"></span>
 
-        <div class="note-stack" role="group" aria-label="写在扉页上的一句话：好奇心是起点，记录让它走得更远。">
-          <span class="note-stack__under" aria-hidden="true"></span>
-          <div class="note-card">
-            <div class="note-card__top">
-              <span class="note-card__label"><i aria-hidden="true"></i>Field note</span>
-              <span>No. 001</span>
+        <div class="focus-stack" role="group" aria-label={`${RESEARCH.label}：${RESEARCH.field}中的${RESEARCH.topic}`}>
+          <span class="focus-stack__under" aria-hidden="true"></span>
+          <div class="focus-card">
+            <div class="focus-card__top">
+              <span class="focus-card__label"><i aria-hidden="true"></i>{RESEARCH.eyebrow}</span>
+              <span>{RESEARCH.number}</span>
             </div>
 
-            <p class="note-card__quote">好奇心是起点，<br />记录让它走得更远。</p>
+            <div class="focus-card__main">
+              <div class="focus-card__copy">
+                <p class="focus-card__kicker">{RESEARCH.label}</p>
+                <h2 class="focus-card__title">{RESEARCH.topic}</h2>
+                <p class="focus-card__en">{RESEARCH.topicEn}</p>
+              </div>
 
-            <div class="note-card__rule" aria-hidden="true">
-              <span></span>
-              <em>{HERO.eyebrow.split(' ')[0].replace("'s", '')}’s logbook</em>
+              <div class="focus-card__figure" aria-hidden="true">
+                <svg class="mesh" viewBox="0 0 132 132" fill="none" focusable="false">
+                  <circle class="mesh__halo" cx="66" cy="66" r="59" />
+                  <g class="mesh__faces">
+                    <polygon points="20.4,81.2 36.1,95.7 61.9,116.1" />
+                    <polygon points="108.6,88.4 90.6,100.1 61.9,116.1" />
+                    <polygon points="23.4,43.6 41.4,31.9 20.4,81.2" />
+                    <polygon points="111.6,50.8 95.9,36.3 108.6,88.4" />
+                    <polygon points="41.4,31.9 70.1,15.9 95.9,36.3" />
+                    <polygon points="65.2,76.7 108.6,88.4 61.9,116.1" />
+                    <polygon points="65.2,76.7 20.4,81.2 61.9,116.1" />
+                    <polygon points="65.2,76.7 95.9,36.3 108.6,88.4" />
+                    <polygon points="41.4,31.9 65.2,76.7 20.4,81.2" />
+                    <polygon points="41.4,31.9 65.2,76.7 95.9,36.3" />
+                  </g>
+                  <g class="mesh__edges">
+                    <line x1="23.4" y1="43.6" x2="41.4" y2="31.9" />
+                    <line x1="23.4" y1="43.6" x2="70.1" y2="15.9" />
+                    <line x1="23.4" y1="43.6" x2="66.8" y2="55.3" />
+                    <line x1="23.4" y1="43.6" x2="20.4" y2="81.2" />
+                    <line x1="23.4" y1="43.6" x2="36.1" y2="95.7" />
+                    <line x1="41.4" y1="31.9" x2="70.1" y2="15.9" />
+                    <line x1="41.4" y1="31.9" x2="65.2" y2="76.7" />
+                    <line x1="41.4" y1="31.9" x2="95.9" y2="36.3" />
+                    <line x1="41.4" y1="31.9" x2="20.4" y2="81.2" />
+                    <line x1="70.1" y1="15.9" x2="111.6" y2="50.8" />
+                    <line x1="70.1" y1="15.9" x2="95.9" y2="36.3" />
+                    <line x1="70.1" y1="15.9" x2="66.8" y2="55.3" />
+                    <line x1="65.2" y1="76.7" x2="95.9" y2="36.3" />
+                    <line x1="65.2" y1="76.7" x2="20.4" y2="81.2" />
+                    <line x1="65.2" y1="76.7" x2="108.6" y2="88.4" />
+                    <line x1="65.2" y1="76.7" x2="61.9" y2="116.1" />
+                    <line x1="111.6" y1="50.8" x2="95.9" y2="36.3" />
+                    <line x1="111.6" y1="50.8" x2="66.8" y2="55.3" />
+                    <line x1="111.6" y1="50.8" x2="108.6" y2="88.4" />
+                    <line x1="111.6" y1="50.8" x2="90.6" y2="100.1" />
+                    <line x1="95.9" y1="36.3" x2="108.6" y2="88.4" />
+                    <line x1="66.8" y1="55.3" x2="36.1" y2="95.7" />
+                    <line x1="66.8" y1="55.3" x2="90.6" y2="100.1" />
+                    <line x1="20.4" y1="81.2" x2="36.1" y2="95.7" />
+                    <line x1="20.4" y1="81.2" x2="61.9" y2="116.1" />
+                    <line x1="36.1" y1="95.7" x2="90.6" y2="100.1" />
+                    <line x1="36.1" y1="95.7" x2="61.9" y2="116.1" />
+                    <line x1="108.6" y1="88.4" x2="90.6" y2="100.1" />
+                    <line x1="108.6" y1="88.4" x2="61.9" y2="116.1" />
+                    <line x1="90.6" y1="100.1" x2="61.9" y2="116.1" />
+                  </g>
+                  <g class="mesh__nodes">
+                    <circle cx="23.4" cy="43.6" r="1.6" class="mesh__node mesh__node--back" />
+                    <circle cx="70.1" cy="15.9" r="1.6" class="mesh__node mesh__node--back" />
+                    <circle cx="111.6" cy="50.8" r="1.6" class="mesh__node mesh__node--back" />
+                    <circle cx="66.8" cy="55.3" r="1.6" class="mesh__node mesh__node--back" />
+                    <circle cx="36.1" cy="95.7" r="1.6" class="mesh__node mesh__node--back" />
+                    <circle cx="90.6" cy="100.1" r="1.6" class="mesh__node mesh__node--back" />
+                    <circle cx="41.4" cy="31.9" r="2.45" class="mesh__node" />
+                    <circle cx="65.2" cy="76.7" r="2.45" class="mesh__node" />
+                    <circle cx="95.9" cy="36.3" r="2.45" class="mesh__node" />
+                    <circle cx="20.4" cy="81.2" r="2.45" class="mesh__node" />
+                    <circle cx="108.6" cy="88.4" r="2.45" class="mesh__node" />
+                    <circle cx="61.9" cy="116.1" r="2.45" class="mesh__node" />
+                  </g>
+                </svg>
+              </div>
             </div>
 
-            <ol class="note-card__steps" aria-label="记录的四步">
-              {
-                steps.map((step) => (
-                  <li>
-                    <span class="note-card__num">{step.num}</span>
-                    <span class="note-card__step">
-                      <strong>{step.zh}</strong>
-                      <small>{step.en}</small>
-                    </span>
-                  </li>
-                ))
-              }
-            </ol>
-
-            <div class="note-card__footer">
-              <span>Notes on curiosity · Vol. 01</span>
-              <span class="note-card__stamp" aria-hidden="true">慢慢来</span>
+            <div class="focus-card__footer">
+              <div class="focus-card__field">
+                <span class="focus-card__field-mark" aria-hidden="true"><Icon name="spark" size={15} /></span>
+                <span class="focus-card__field-copy">
+                  <strong>{RESEARCH.field}</strong>
+                  <small>{RESEARCH.fieldEn}</small>
+                </span>
+              </div>
+              <span class="focus-card__stamp" aria-hidden="true">{RESEARCH.stamp}</span>
             </div>
           </div>
         </div>
@@ -148,48 +190,34 @@ const steps = [
         sampleCount > 0 && (
           <p class="sample-note">
             <Icon name="info" size={15} />
-            带「示例」标记的是写作范例，正式使用时可以替换成你的真实记录。
+            带「示例」的是写作范例，可替换为真实记录。
           </p>
         )
       }
     </div>
   </section>
 
-  <section class="themes" aria-labelledby="themes-title">
-    <div class="container themes__grid">
-      <div class="themes__intro">
-        <p class="kicker"><span class="kicker__num">02</span><span class="kicker__rule"></span>Four threads</p>
-        <h2 id="themes-title" class="themes__title">四条线索，<br />慢慢织成一张<br /><span class="themes__accent">知识的地图。</span></h2>
-        <p class="themes__lead">
-          研究很少是一条从问题直达答案的直线。它更像一张需要不断修补的地图：走过哪里，哪里是死胡同，哪里还悬着一个问号。
-        </p>
-        <p class="themes__tip">
-          <Icon name="spark" size={17} />
-          <span>不知道写什么？就从一句最想弄懂的问题开始。</span>
-        </p>
+  <section class="directions" aria-labelledby="directions-title">
+    <div class="container">
+      <div class="directions__head">
+        <h2 id="directions-title" class="directions__title">四个方向</h2>
+        <span class="directions__sub" aria-hidden="true">Four threads</span>
       </div>
-
-      <ol class="theme-list">
+      <nav class="directions__nav" aria-label="按记录方向浏览">
         {
-          categories.map((category, index) => (
-            <li class="theme-row" data-tone={category.tone}>
-              <a class="theme-row__link" href={`${logsUrl}?category=${encodeURIComponent(category.name)}`}>
-                <span class="theme-row__num">0{index + 1}</span>
-                <span class="theme-row__icon"><Icon name={category.icon} size={22} /></span>
-                <span class="theme-row__body">
-                  <span class="theme-row__head">
-                    <strong>{category.name}</strong>
-                    <em>{category.en}</em>
-                  </span>
-                  <span class="theme-row__desc">{category.description}</span>
-                </span>
-                <span class="theme-row__count">{String(category.count).padStart(2, '0')} 篇</span>
-                <span class="theme-row__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
-              </a>
-            </li>
+          CATEGORIES.map((category) => (
+            <a
+              class="direction"
+              data-tone={category.tone}
+              href={`${logsUrl}?category=${encodeURIComponent(category.name)}`}
+            >
+              <span class="direction__icon"><Icon name={category.icon} size={20} /></span>
+              <span class="direction__name">{category.name}</span>
+              <span class="direction__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
+            </a>
           ))
         }
-      </ol>
+      </nav>
     </div>
   </section>
 </BaseLayout>
@@ -199,20 +227,19 @@ const steps = [
 
   .hero {
     position: relative;
-    padding: clamp(3.25rem, 6.7vw, 6rem) 0 clamp(3rem, 6vw, 4.75rem);
+    padding: clamp(3rem, 6.3vw, 5.65rem) 0 clamp(2.3rem, 4.5vw, 3.6rem);
   }
 
   .hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.07fr) minmax(0, 0.93fr);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
     align-items: center;
-    gap: clamp(2.5rem, 5.4vw, 5.4rem);
+    gap: clamp(2.5rem, 5.4vw, 5.25rem);
   }
 
   .hero__content {
     position: relative;
     z-index: 2;
-    padding-bottom: 0.25rem;
   }
 
   .hero__eyebrow {
@@ -237,12 +264,12 @@ const steps = [
   }
 
   .hero__title {
-    margin-top: 1.5rem;
+    margin-top: 1.35rem;
     font-family: var(--font-serif);
-    font-size: clamp(2.7rem, 5.12vw, 4.55rem);
-    font-weight: 680;
-    line-height: 1.29;
-    letter-spacing: 0.012em;
+    font-size: clamp(3.25rem, 6.35vw, 5.65rem);
+    font-weight: 520;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
     color: var(--ink);
     animation: hero-rise 0.95s var(--ease-out) 0.09s both;
   }
@@ -256,18 +283,17 @@ const steps = [
     position: relative;
     display: inline-block;
     color: var(--accent);
-    font-weight: 720;
   }
 
   .hero__swash {
     position: absolute;
     left: -0.02em;
-    bottom: -0.16em;
+    bottom: -0.12em;
     width: 102%;
-    height: 0.25em;
+    height: 0.22em;
     overflow: visible;
     color: var(--accent);
-    opacity: 0.58;
+    opacity: 0.54;
     pointer-events: none;
   }
 
@@ -282,16 +308,30 @@ const steps = [
     animation: draw-swash 1s var(--ease-out) 0.85s forwards;
   }
 
-  .hero__intro {
-    max-width: 35rem;
-    margin-top: 1.8rem;
+  .hero__quote {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.2rem;
+    margin-top: 1.85rem;
     color: var(--ink-soft);
-    font-size: clamp(0.985rem, 1.18vw, 1.06rem);
+    font-family: var(--font-serif);
+    font-size: clamp(1.11rem, 1.55vw, 1.32rem);
     font-weight: 400;
-    line-height: 2.06;
-    letter-spacing: 0.025em;
-    text-wrap: pretty;
+    line-height: 2.03;
+    letter-spacing: 0.075em;
     animation: hero-rise 0.9s var(--ease-out) 0.22s both;
+  }
+
+  .hero__quote-mark {
+    flex-shrink: 0;
+    margin-top: -0.04em;
+    margin-right: 0.05em;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 2.05em;
+    font-weight: 500;
+    line-height: 1.06;
+    opacity: 0.7;
   }
 
   .hero__actions {
@@ -299,58 +339,30 @@ const steps = [
     flex-wrap: wrap;
     align-items: center;
     gap: 0.9rem 1.35rem;
-    margin-top: 2.25rem;
+    margin-top: 2.2rem;
     animation: hero-rise 0.9s var(--ease-out) 0.32s both;
   }
 
   .hero__actions .btn--primary {
-    min-width: 9.2rem;
+    min-width: 9.1rem;
     padding-inline: 1.55rem;
-  }
-
-  .hero__foot {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-top: 2.65rem;
-    color: var(--ink-muted);
-    animation: hero-rise 0.9s var(--ease-out) 0.42s both;
-  }
-
-  .hero__foot-label {
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-style: italic;
-    letter-spacing: 0.025em;
-  }
-
-  .hero__foot-line {
-    width: 1.35rem;
-    height: 1px;
-    background: var(--line-strong);
-  }
-
-  .hero__foot-text {
-    font-size: 0.715rem;
-    font-weight: 450;
-    letter-spacing: 0.16em;
   }
 
   /* ---------- Hero artwork ---------- */
 
   .hero__stage {
     position: relative;
-    min-height: 33.5rem;
+    min-height: 31.25rem;
     isolation: isolate;
     perspective: 1200px;
   }
 
   .hero__panel {
     position: absolute;
-    inset: 0.9rem -0.15rem 0.6rem 0.9rem;
+    inset: 0.75rem -0.15rem 0.55rem 0.9rem;
     z-index: -3;
     overflow: hidden;
-    border-radius: 2.6rem 2.6rem 2.6rem 8.5rem;
+    border-radius: 2.6rem 2.6rem 2.6rem 8.25rem;
     background:
       radial-gradient(circle at 82% 14%, rgb(224 135 94 / 0.33), transparent 29%),
       radial-gradient(circle at 8% 92%, rgb(95 154 135 / 0.3), transparent 35%),
@@ -405,7 +417,7 @@ const steps = [
 
   .hero__ring {
     position: absolute;
-    top: 2rem;
+    top: 1.95rem;
     right: 3.4rem;
     z-index: -1;
     width: 2.7rem;
@@ -428,7 +440,7 @@ const steps = [
 
   .hero__spark {
     position: absolute;
-    top: 2.1rem;
+    top: 2.05rem;
     right: 1.65rem;
     z-index: 4;
     color: #f2b591;
@@ -437,32 +449,32 @@ const steps = [
     animation: spark-float 5.5s ease-in-out infinite alternate;
   }
 
-  .note-stack {
+  .focus-stack {
     position: absolute;
     top: 50%;
     left: 50%;
     z-index: 2;
-    width: min(77%, 22.1rem);
-    transform: translate(-51%, -50%) rotate(-2.3deg);
-    animation: note-in 1.05s var(--ease-out) 0.38s both;
+    width: min(79%, 24rem);
+    transform: translate(-51%, -50%) rotate(-2.1deg);
+    animation: focus-in 1.05s var(--ease-out) 0.38s both;
   }
 
-  .note-stack__under {
+  .focus-stack__under {
     position: absolute;
     inset: 0;
     z-index: 0;
-    border-radius: 0.8rem;
+    border-radius: 0.82rem;
     background: #d8c5a2;
     box-shadow: 0 22px 40px -26px rgb(0 0 0 / 0.55);
-    transform: rotate(4.6deg) translate(0.45rem, 0.38rem);
+    transform: rotate(4.4deg) translate(0.45rem, 0.38rem);
   }
 
-  .note-card {
+  .focus-card {
     position: relative;
     z-index: 1;
-    padding: 1.8rem 1.8rem 1.45rem;
+    padding: 1.8rem 1.75rem 1.45rem 1.95rem;
     overflow: hidden;
-    border-radius: 0.74rem;
+    border-radius: 0.8rem;
     background:
       linear-gradient(120deg, rgb(255 255 255 / 0.45), transparent 42%),
       #fbf4e4;
@@ -472,7 +484,7 @@ const steps = [
       0 30px 50px -28px rgb(3 15 11 / 0.62);
   }
 
-  .note-card::before {
+  .focus-card::before {
     content: '';
     position: absolute;
     top: 1.55rem;
@@ -483,19 +495,19 @@ const steps = [
     background: linear-gradient(#c25537, #e18b65);
   }
 
-  .note-card::after {
+  .focus-card::after {
     content: '';
     position: absolute;
     top: 0;
     right: 0;
-    width: 3.7rem;
-    height: 3.7rem;
+    width: 3.5rem;
+    height: 3.5rem;
     background: linear-gradient(225deg, rgb(196 173 133 / 0.32) 0 49%, transparent 50%);
     opacity: 0.8;
     pointer-events: none;
   }
 
-  .note-card__top {
+  .focus-card__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -509,13 +521,13 @@ const steps = [
     text-transform: uppercase;
   }
 
-  .note-card__label {
+  .focus-card__label {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
   }
 
-  .note-card__label i {
+  .focus-card__label i {
     display: inline-block;
     width: 0.4rem;
     height: 0.4rem;
@@ -524,126 +536,176 @@ const steps = [
     box-shadow: 0 0 0 3px rgb(191 82 54 / 0.13);
   }
 
-  .note-card__quote {
-    margin-top: 1.75rem;
-    color: #213128;
-    font-family: var(--font-serif);
-    font-size: clamp(1.44rem, 2.13vw, 1.83rem);
-    font-weight: 650;
-    line-height: 1.62;
-    letter-spacing: 0.025em;
-    white-space: nowrap;
-  }
-
-  .note-card__rule {
+  .focus-card__main {
     display: flex;
     align-items: center;
-    gap: 0.68rem;
-    margin-top: 1.55rem;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 1.45rem;
   }
 
-  .note-card__rule span {
-    flex: 1;
-    height: 1px;
-    background: rgb(34 49 42 / 0.16);
+  .focus-card__copy {
+    min-width: 0;
   }
 
-  .note-card__rule em {
-    color: #b34e33;
-    font-family: var(--font-display);
-    font-size: 0.94rem;
-    font-style: italic;
-    font-weight: 450;
-    letter-spacing: 0.015em;
+  .focus-card__kicker {
+    color: #aa4b32;
+    font-family: var(--font-sans);
+    font-size: 0.79rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    line-height: 1.7;
     white-space: nowrap;
   }
 
-  .note-card__steps {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.45rem;
-    margin-top: 1.28rem;
-    list-style: none;
-  }
-
-  .note-card__steps li {
-    display: flex;
-    flex-direction: column;
-    gap: 0.46rem;
-    padding-left: 0.65rem;
-    border-left: 1px solid rgb(34 49 42 / 0.13);
-  }
-
-  .note-card__num {
-    color: #b34e33;
-    font-family: var(--font-mono);
-    font-size: 0.56rem;
-    font-weight: 550;
-    letter-spacing: 0.06em;
-    line-height: 1.4;
-  }
-
-  .note-card__step {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .note-card__step strong {
-    color: #22312a;
+  .focus-card__title {
+    margin-top: 0.32rem;
+    color: #213128;
     font-family: var(--font-serif);
-    font-size: 1.05rem;
-    font-weight: 650;
-    letter-spacing: 0.08em;
+    font-size: clamp(2.1rem, 3vw, 2.7rem);
+    font-weight: 500;
+    line-height: 1.36;
+    letter-spacing: 0.075em;
+    white-space: nowrap;
+  }
+
+  .focus-card__en {
+    margin-top: 0.22rem;
+    color: #b04d32;
+    font-family: var(--font-display);
+    font-size: clamp(1.06rem, 1.45vw, 1.27rem);
+    font-style: italic;
+    font-weight: 480;
+    letter-spacing: 0.005em;
     line-height: 1.45;
+    white-space: nowrap;
   }
 
-  .note-card__step small {
-    color: #7c705f;
-    font-family: var(--font-mono);
-    font-size: 0.51rem;
-    font-weight: 450;
-    letter-spacing: 0.035em;
-    line-height: 1.6;
-    text-transform: uppercase;
+  .focus-card__figure {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 7.15rem;
+    height: 7.15rem;
+    margin-right: -0.15rem;
   }
 
-  .note-card__footer {
+  .mesh {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: mesh-float 6s ease-in-out infinite alternate;
+  }
+
+  .mesh__halo {
+    fill: rgb(39 101 86 / 0.055);
+    stroke: rgb(39 101 86 / 0.14);
+    stroke-width: 0.8;
+    stroke-dasharray: 2.4 3.4;
+  }
+
+  .mesh__face {
+    fill: rgb(39 101 86 / 0.07);
+  }
+
+  .mesh__face:nth-child(even) {
+    fill: rgb(178 76 50 / 0.065);
+  }
+
+  .mesh__edges {
+    stroke: #2d6254;
+    stroke-width: 1.05;
+    stroke-linecap: round;
+    opacity: 0.6;
+  }
+
+  .mesh__node {
+    fill: #b24c32;
+    stroke: #fbf4e4;
+    stroke-width: 1.15;
+  }
+
+  .mesh__node--back {
+    fill: #3d7465;
+    stroke: none;
+    opacity: 0.36;
+  }
+
+  .focus-card__footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: 1.35rem;
-    padding-top: 1.05rem;
+    margin-top: 1.22rem;
+    padding-top: 1.02rem;
     border-top: 1px dashed rgb(34 49 42 / 0.2);
-    color: #817460;
-    font-family: var(--font-mono);
-    font-size: 0.52rem;
-    font-weight: 450;
-    letter-spacing: 0.105em;
-    line-height: 1.6;
-    text-transform: uppercase;
   }
 
-  .note-card__stamp {
-    display: inline-grid;
-    place-items: center;
+  .focus-card__field {
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    min-width: 0;
+  }
+
+  .focus-card__field-mark {
+    display: grid;
     flex-shrink: 0;
-    width: 3.25rem;
-    height: 3.25rem;
-    margin: -0.45rem -0.15rem -0.45rem 0;
+    place-items: center;
+    width: 2.08rem;
+    height: 2.08rem;
+    color: #b24c32;
+    background: rgb(178 76 50 / 0.095);
+    border: 1px solid rgb(178 76 50 / 0.19);
+    border-radius: 50%;
+  }
+
+  .focus-card__field-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .focus-card__field-copy strong {
+    color: #22312a;
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+    font-weight: 500;
+    letter-spacing: 0.085em;
+    line-height: 1.55;
+    white-space: nowrap;
+  }
+
+  .focus-card__field-copy small {
+    margin-top: 0.07rem;
+    color: #7b6f5f;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 450;
+    letter-spacing: 0.075em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .focus-card__stamp {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.1rem;
+    height: 3.1rem;
     color: #b64e32;
     border: 1.5px solid #b64e32;
     border-radius: 50%;
     box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px rgb(182 78 50 / 0.72);
-    font-family: var(--font-serif);
-    font-size: 0.77rem;
-    font-weight: 650;
-    letter-spacing: 0.04em;
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-style: italic;
+    font-weight: 560;
+    letter-spacing: 0.01em;
     line-height: 1;
     opacity: 0.86;
-    text-transform: none;
-    transform: rotate(-11deg);
+    transform: rotate(-10deg);
   }
 
   /* ---------- Shared section headings ---------- */
@@ -683,10 +745,10 @@ const steps = [
   .section-head__title {
     margin-top: 0.8rem;
     font-family: var(--font-serif);
-    font-size: clamp(2.15rem, 3.4vw, 3rem);
-    font-weight: 670;
-    line-height: 1.35;
-    letter-spacing: 0.025em;
+    font-size: clamp(2.1rem, 3.3vw, 2.9rem);
+    font-weight: 520;
+    line-height: 1.38;
+    letter-spacing: 0.045em;
   }
 
   .title-dot {
@@ -702,8 +764,8 @@ const steps = [
     padding: 0.4rem 0;
     color: var(--ink-soft);
     font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.045em;
+    font-weight: 400;
+    letter-spacing: 0.055em;
     text-decoration: none;
     border-bottom: 1px solid var(--line-strong);
     transition:
@@ -727,14 +789,14 @@ const steps = [
   /* ---------- Recent notes ---------- */
 
   .recent {
-    padding-top: clamp(2.75rem, 5vw, 4.25rem);
+    padding-top: clamp(2.3rem, 4.3vw, 3.5rem);
   }
 
   .recent__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.4rem;
-    margin-top: 2.55rem;
+    margin-top: 2.35rem;
   }
 
   .recent__item {
@@ -751,11 +813,11 @@ const steps = [
     display: flex;
     align-items: flex-start;
     gap: 0.45rem;
-    margin-top: 1.6rem;
+    margin-top: 1.5rem;
     color: var(--ink-muted);
     font-size: 0.775rem;
     line-height: 1.85;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.035em;
   }
 
   .sample-note svg {
@@ -765,7 +827,7 @@ const steps = [
   }
 
   .recent__empty {
-    margin-top: 2.55rem;
+    margin-top: 2.35rem;
     padding: 3.5rem 2rem;
     text-align: center;
     background: var(--paper-raised);
@@ -786,7 +848,8 @@ const steps = [
     margin-top: 0.8rem;
     font-family: var(--font-serif);
     font-size: 1.55rem;
-    font-weight: 650;
+    font-weight: 520;
+    letter-spacing: 0.04em;
   }
 
   .recent__empty-desc {
@@ -799,180 +862,123 @@ const steps = [
     margin-top: 1.65rem;
   }
 
-  /* ---------- Four threads ---------- */
+  /* ---------- Four directions (compact index) ---------- */
 
-  .themes {
-    position: relative;
-    margin-top: clamp(4.5rem, 9vw, 8rem);
-    padding: clamp(4rem, 7.5vw, 6.75rem) 0;
-    overflow: hidden;
+  .directions {
+    margin-top: clamp(3.8rem, 6.5vw, 5.75rem);
+    padding: clamp(2.35rem, 4.3vw, 3.35rem) 0 clamp(2.6rem, 4.6vw, 3.55rem);
     background: var(--paper-soft);
     border-block: 1px solid var(--line);
   }
 
-  .themes::before {
-    content: 'Index';
-    position: absolute;
-    right: -0.8rem;
-    bottom: -6.8rem;
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: clamp(15rem, 32vw, 29rem);
-    font-style: italic;
-    font-weight: 500;
-    letter-spacing: -0.07em;
-    line-height: 1;
-    opacity: 0.032;
-    pointer-events: none;
-    user-select: none;
+  .directions__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
   }
 
-  .themes__grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-    align-items: start;
-    gap: clamp(3rem, 7vw, 6.5rem);
-  }
-
-  .themes__title {
-    margin-top: 1.3rem;
+  .directions__title {
     font-family: var(--font-serif);
-    font-size: clamp(2.05rem, 3.25vw, 2.92rem);
-    font-weight: 670;
-    line-height: 1.48;
-    letter-spacing: 0.018em;
+    font-size: clamp(1.48rem, 2vw, 1.78rem);
+    font-weight: 520;
+    line-height: 1.45;
+    letter-spacing: 0.085em;
   }
 
-  .themes__accent {
-    position: relative;
-    color: var(--accent);
-  }
-
-  .themes__lead {
-    max-width: 27.5rem;
-    margin-top: 1.65rem;
-    color: var(--ink-soft);
-    font-size: 0.945rem;
-    line-height: 2.08;
+  .directions__sub {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-style: italic;
+    font-weight: 430;
     letter-spacing: 0.02em;
   }
 
-  .themes__tip {
-    display: inline-flex;
-    align-items: flex-start;
-    gap: 0.62rem;
-    max-width: 24rem;
-    margin-top: 2.05rem;
-    padding: 0.8rem 1rem;
-    color: var(--ink-soft);
-    font-size: 0.815rem;
-    line-height: 1.85;
-    letter-spacing: 0.02em;
-    border: 1px dashed var(--line-strong);
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--paper-raised) 46%, transparent);
+  .directions__nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.45rem;
   }
 
-  .themes__tip svg {
-    flex-shrink: 0;
-    margin-top: 0.22rem;
-    color: var(--accent);
-  }
-
-  .theme-list {
-    list-style: none;
-    border-top: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line-strong);
-  }
-
-  .theme-row {
+  .direction {
     --tone: #a9462e;
     --tone-soft: #f2ddd2;
-    --tone-line: rgb(169 70 46 / 0.26);
+    --tone-line: rgb(169 70 46 / 0.28);
+
+    display: flex;
+    align-items: center;
+    gap: 0.78rem;
+    min-width: 0;
+    padding: 0.9rem 0.95rem;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--paper-raised) 68%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    transition:
+      transform 0.42s var(--ease-out),
+      border-color 0.3s ease,
+      background-color 0.3s ease,
+      box-shadow 0.42s var(--ease-out);
   }
 
-  .theme-row + .theme-row {
-    border-top: 1px solid var(--line);
-  }
-
-  .theme-row[data-tone='teal'] {
+  .direction[data-tone='teal'] {
     --tone: #286a5d;
-    --tone-soft: #d7e9e2;
-    --tone-line: rgb(40 106 93 / 0.27);
+    --tone-soft: #dcebe5;
+    --tone-line: rgb(40 106 93 / 0.28);
   }
 
-  .theme-row[data-tone='ochre'] {
+  .direction[data-tone='ochre'] {
     --tone: #8a621c;
-    --tone-soft: #f0e3c2;
-    --tone-line: rgb(138 98 28 / 0.28);
+    --tone-soft: #f1e6c8;
+    --tone-line: rgb(138 98 28 / 0.3);
   }
 
-  .theme-row[data-tone='plum'] {
+  .direction[data-tone='plum'] {
     --tone: #6b517c;
-    --tone-soft: #eadfec;
-    --tone-line: rgb(107 81 124 / 0.27);
+    --tone-soft: #ece1ef;
+    --tone-line: rgb(107 81 124 / 0.28);
   }
 
-  :global([data-theme='dark']) .theme-row {
+  :global([data-theme='dark']) .direction {
     --tone: #eb9a7e;
-    --tone-soft: rgb(235 154 126 / 0.12);
-    --tone-line: rgb(235 154 126 / 0.35);
+    --tone-soft: rgb(235 154 126 / 0.13);
+    --tone-line: rgb(235 154 126 / 0.36);
   }
 
-  :global([data-theme='dark']) .theme-row[data-tone='teal'] {
+  :global([data-theme='dark']) .direction[data-tone='teal'] {
     --tone: #76c5b2;
-    --tone-soft: rgb(118 197 178 / 0.12);
+    --tone-soft: rgb(118 197 178 / 0.13);
     --tone-line: rgb(118 197 178 / 0.34);
   }
 
-  :global([data-theme='dark']) .theme-row[data-tone='ochre'] {
+  :global([data-theme='dark']) .direction[data-tone='ochre'] {
     --tone: #dfba70;
-    --tone-soft: rgb(223 186 112 / 0.12);
+    --tone-soft: rgb(223 186 112 / 0.13);
     --tone-line: rgb(223 186 112 / 0.34);
   }
 
-  :global([data-theme='dark']) .theme-row[data-tone='plum'] {
+  :global([data-theme='dark']) .direction[data-tone='plum'] {
     --tone: #c8aae0;
-    --tone-soft: rgb(200 170 224 / 0.12);
+    --tone-soft: rgb(200 170 224 / 0.13);
     --tone-line: rgb(200 170 224 / 0.34);
   }
 
-  .theme-row__link {
+  .direction:hover {
+    background: var(--paper-raised);
+    border-color: var(--tone-line);
+    box-shadow: var(--shadow-float);
+    transform: translateY(-3px);
+  }
+
+  .direction__icon {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 0.95rem 1.05rem;
-    margin-inline: -0.65rem;
-    padding: 1.48rem 0.65rem;
-    border-radius: 0.9rem;
-    text-decoration: none;
-    transition: background-color 0.3s ease;
-  }
-
-  .theme-row__link:hover {
-    background: color-mix(in srgb, var(--tone) 5.5%, transparent);
-  }
-
-  .theme-row__link:focus-visible {
-    outline-offset: -2px;
-  }
-
-  .theme-row__num {
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 0.63rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    opacity: 0.8;
-  }
-
-  .theme-row__icon {
-    display: grid;
+    flex-shrink: 0;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
+    width: 2.55rem;
+    height: 2.55rem;
     color: var(--tone);
     background: var(--tone-soft);
     border: 1px solid var(--tone-line);
@@ -980,79 +986,43 @@ const steps = [
     transition:
       color 0.3s ease,
       background-color 0.3s ease,
-      transform 0.45s var(--ease-out);
+      transform 0.42s var(--ease-out);
   }
 
-  .theme-row__link:hover .theme-row__icon {
+  .direction:hover .direction__icon {
     color: #fff9f1;
     background: var(--tone);
-    border-color: var(--tone);
-    transform: rotate(-7deg) scale(1.03);
+    transform: rotate(-7deg);
   }
 
-  :global([data-theme='dark']) .theme-row__link:hover .theme-row__icon {
-    color: #14221b;
+  :global([data-theme='dark']) .direction:hover .direction__icon {
+    color: #14211b;
   }
 
-  .theme-row__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.32rem;
-    min-width: 0;
-  }
-
-  .theme-row__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.72rem;
-  }
-
-  .theme-row__head strong {
+  .direction__name {
+    flex: 1;
     color: var(--ink);
     font-family: var(--font-serif);
-    font-size: 1.46rem;
-    font-weight: 660;
-    letter-spacing: 0.055em;
+    font-size: 1.075rem;
+    font-weight: 520;
+    letter-spacing: 0.075em;
     line-height: 1.5;
+    white-space: nowrap;
     transition: color 0.25s ease;
   }
 
-  .theme-row__link:hover .theme-row__head strong {
+  .direction:hover .direction__name {
     color: var(--tone);
   }
 
-  .theme-row__head em {
-    color: var(--ink-muted);
-    font-family: var(--font-display);
-    font-size: 0.91rem;
-    font-style: italic;
-    font-weight: 430;
-    letter-spacing: 0.015em;
-  }
-
-  .theme-row__desc {
-    color: var(--ink-soft);
-    font-size: 0.84rem;
-    line-height: 1.8;
-    letter-spacing: 0.018em;
-  }
-
-  .theme-row__count {
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 0.635rem;
-    letter-spacing: 0.035em;
-    white-space: nowrap;
-  }
-
-  .theme-row__arrow {
+  .direction__arrow {
     display: grid;
+    flex-shrink: 0;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 1.95rem;
+    height: 1.95rem;
     color: var(--ink-muted);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     border-radius: 50%;
     transition:
       color 0.3s ease,
@@ -1061,15 +1031,15 @@ const steps = [
       transform 0.4s var(--ease-out);
   }
 
-  .theme-row__link:hover .theme-row__arrow {
+  .direction:hover .direction__arrow {
     color: var(--paper-raised);
     background: var(--tone);
     border-color: var(--tone);
-    transform: translate(2px, -2px);
+    transform: translate(1px, -1px);
   }
 
-  :global([data-theme='dark']) .theme-row__link:hover .theme-row__arrow {
-    color: #14221b;
+  :global([data-theme='dark']) .direction:hover .direction__arrow {
+    color: #14211b;
   }
 
   /* ---------- Motion ---------- */
@@ -1077,7 +1047,7 @@ const steps = [
   @keyframes hero-rise {
     from {
       opacity: 0;
-      transform: translateY(1.35rem);
+      transform: translateY(1.25rem);
     }
     to {
       opacity: 1;
@@ -1096,14 +1066,14 @@ const steps = [
     }
   }
 
-  @keyframes note-in {
+  @keyframes focus-in {
     from {
       opacity: 0;
-      transform: translate(-48%, -44%) rotate(3.5deg) scale(0.96);
+      transform: translate(-48%, -44%) rotate(3.2deg) scale(0.96);
     }
     to {
       opacity: 1;
-      transform: translate(-51%, -50%) rotate(-2.3deg);
+      transform: translate(-51%, -50%) rotate(-2.1deg);
     }
   }
 
@@ -1121,6 +1091,15 @@ const steps = [
     to {
       transform: translateY(-0.38rem) rotate(14deg) scale(1.08);
       opacity: 1;
+    }
+  }
+
+  @keyframes mesh-float {
+    from {
+      transform: translateY(0.1rem) rotate(-1.5deg);
+    }
+    to {
+      transform: translateY(-0.22rem) rotate(1.5deg);
     }
   }
 
@@ -1143,73 +1122,40 @@ const steps = [
     }
 
     .hero__stage {
-      min-height: 31rem;
+      min-height: 30rem;
     }
 
-    .note-stack {
-      width: min(82%, 21.4rem);
-    }
-
-    .theme-row__num {
-      display: none;
-    }
-
-    .theme-row__link {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    .focus-stack {
+      width: min(83%, 23rem);
     }
   }
 
   @media (max-width: 980px) {
     .hero {
-      padding-top: 3.5rem;
+      padding-top: 3.3rem;
     }
 
     .hero__grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 3.5rem;
+      gap: 3rem;
     }
 
     .hero__content {
-      max-width: 41rem;
+      max-width: 40rem;
     }
 
     .hero__title {
-      font-size: clamp(2.8rem, 8vw, 4.35rem);
+      font-size: clamp(3.25rem, 9vw, 4.85rem);
     }
 
     .hero__stage {
       width: min(100%, 31rem);
-      min-height: 32.5rem;
+      min-height: 31.25rem;
       margin-inline: auto;
     }
 
-    .note-stack {
-      width: min(72%, 22.1rem);
-    }
-
-    .note-card__quote {
-      font-size: clamp(1.5rem, 3.8vw, 1.83rem);
-    }
-
-    .themes__grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 3.25rem;
-    }
-
-    .themes__intro {
-      max-width: 38rem;
-    }
-
-    .themes__lead {
-      max-width: 34rem;
-    }
-
-    .theme-row__num {
-      display: inline;
-    }
-
-    .theme-row__link {
-      grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    .focus-stack {
+      width: min(76%, 24rem);
     }
   }
 
@@ -1223,108 +1169,146 @@ const steps = [
     }
   }
 
+  @media (max-width: 800px) {
+    .directions__nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+  }
+
   @media (max-width: 680px) {
     .hero {
-      padding-top: 2.5rem;
-      padding-bottom: 2.25rem;
+      padding-top: 2.35rem;
+      padding-bottom: 1.9rem;
     }
 
     .hero__grid {
-      gap: 2.85rem;
+      gap: 2.5rem;
     }
 
     .hero__eyebrow {
-      font-size: 0.61rem;
-      letter-spacing: 0.135em;
+      font-size: 0.63rem;
+      letter-spacing: 0.14em;
     }
 
     .hero__rule {
-      width: 1.4rem;
+      width: 1.45rem;
     }
 
     .hero__title {
-      margin-top: 1.25rem;
-      font-size: clamp(2.5rem, 11.2vw, 3.7rem);
-      line-height: 1.34;
+      margin-top: 1.15rem;
+      font-size: clamp(3.05rem, 13.7vw, 4rem);
+      line-height: 1.27;
     }
 
-    .hero__intro {
-      margin-top: 1.45rem;
+    .hero__quote {
+      margin-top: 1.5rem;
+      font-size: clamp(1.06rem, 4.7vw, 1.24rem);
       line-height: 2;
+      letter-spacing: 0.06em;
     }
 
     .hero__actions {
-      margin-top: 1.9rem;
-      gap: 0.7rem 1.15rem;
-    }
-
-    .hero__foot {
-      margin-top: 2.1rem;
-      gap: 0.65rem;
+      margin-top: 1.8rem;
+      gap: 0.7rem 1.1rem;
     }
 
     .hero__stage {
-      min-height: 28.75rem;
+      min-height: 26.75rem;
     }
 
     .hero__panel {
-      inset: 0.55rem 0 0.4rem 0.35rem;
-      border-radius: 2.15rem 2.15rem 2.15rem 6.4rem;
+      inset: 0.5rem 0 0.35rem 0.3rem;
+      border-radius: 2.1rem 2.1rem 2.1rem 6.2rem;
     }
 
     .hero__ring {
-      right: 2.9rem;
-      top: 1.65rem;
+      top: 1.55rem;
+      right: 2.85rem;
     }
 
     .hero__spark {
-      top: 1.7rem;
+      top: 1.6rem;
       right: 1.25rem;
     }
 
-    .note-stack {
-      width: min(78%, 20.5rem);
+    .focus-stack {
+      width: 82%;
     }
 
-    .note-card {
-      padding: 1.55rem 1.5rem 1.25rem;
+    .focus-card {
+      padding: 1.5rem 1.4rem 1.22rem 1.55rem;
     }
 
-    .note-card__quote {
-      margin-top: 1.45rem;
-      font-size: clamp(1.36rem, 5.6vw, 1.72rem);
+    .focus-card__main {
+      gap: 0.4rem;
+      margin-top: 1.2rem;
     }
 
-    .note-card__rule {
-      margin-top: 1.25rem;
+    .focus-card__kicker {
+      font-size: 0.755rem;
+      letter-spacing: 0.12em;
     }
 
-    .note-card__steps {
-      margin-top: 1.05rem;
+    .focus-card__title {
+      margin-top: 0.25rem;
+      font-size: clamp(1.9rem, 7.8vw, 2.22rem);
+      letter-spacing: 0.065em;
     }
 
-    .note-card__footer {
-      margin-top: 1.15rem;
-      padding-top: 0.9rem;
+    .focus-card__en {
+      font-size: clamp(0.98rem, 4vw, 1.1rem);
     }
 
-    .themes {
-      margin-top: 4.2rem;
-      padding: 3.75rem 0 4rem;
+    .focus-card__figure {
+      width: 5.8rem;
+      height: 5.8rem;
+      margin-right: -0.1rem;
     }
 
-    .themes__title {
-      font-size: clamp(1.95rem, 7.8vw, 2.55rem);
+    .focus-card__footer {
+      margin-top: 1.08rem;
+      padding-top: 0.92rem;
+    }
+
+    .focus-card__field {
+      gap: 0.5rem;
+    }
+
+    .focus-card__field-mark {
+      width: 1.95rem;
+      height: 1.95rem;
+    }
+
+    .focus-card__field-copy strong {
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+    }
+
+    .focus-card__field-copy small {
+      font-size: 0.515rem;
+      letter-spacing: 0.045em;
+    }
+
+    .focus-card__stamp {
+      width: 2.8rem;
+      height: 2.8rem;
+      font-size: 0.94rem;
     }
 
     .section-head {
       align-items: flex-start;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.95rem;
     }
 
     .section-head__title {
-      font-size: clamp(2rem, 8vw, 2.6rem);
+      font-size: clamp(1.95rem, 7.8vw, 2.5rem);
+    }
+
+    .directions {
+      margin-top: 3.85rem;
+      padding: 2.25rem 0 2.4rem;
     }
   }
 
@@ -1332,90 +1316,56 @@ const steps = [
     .recent__grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.15rem;
-      margin-top: 1.9rem;
+      margin-top: 1.85rem;
     }
 
     .recent__item:last-child:nth-child(odd) {
       grid-column: auto;
     }
+  }
 
-    .theme-row__num,
-    .theme-row__count {
+  @media (max-width: 520px) {
+    .directions__nav {
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .direction {
+      gap: 0.55rem;
+      padding: 0.76rem 0.72rem;
+    }
+
+    .direction__icon {
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+
+    .direction__name {
+      font-size: 1rem;
+      letter-spacing: 0.055em;
+    }
+
+    .direction__arrow {
       display: none;
-    }
-
-    .theme-row__link {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      gap: 0.8rem;
-      margin-inline: -0.35rem;
-      padding: 1.25rem 0.45rem;
-    }
-
-    .theme-row__icon {
-      width: 2.7rem;
-      height: 2.7rem;
-    }
-
-    .theme-row__head strong {
-      font-size: 1.32rem;
-    }
-
-    .theme-row__desc {
-      font-size: 0.81rem;
-      line-height: 1.8;
-    }
-
-    .theme-row__arrow {
-      width: 2.1rem;
-      height: 2.1rem;
     }
   }
 
-  @media (max-width: 420px) {
-    .hero__title {
-      font-size: clamp(2.28rem, 10.7vw, 2.8rem);
+  @media (max-width: 380px) {
+    .focus-card__figure {
+      width: 5.2rem;
+      height: 5.2rem;
     }
 
-    .hero__foot-label {
-      display: none;
+    .focus-card__title {
+      font-size: 1.84rem;
     }
 
-    .hero__foot {
-      gap: 0.55rem;
+    .focus-card__en {
+      font-size: 0.95rem;
     }
 
-    .hero__stage {
-      min-height: 28.25rem;
-    }
-
-    .note-stack {
-      width: 82%;
-    }
-
-    .note-card {
-      padding: 1.45rem 1.35rem 1.15rem;
-    }
-
-    .note-card__steps {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.78rem 0.8rem;
-    }
-
-    .note-card__steps li {
-      flex-direction: row;
-      align-items: baseline;
-      gap: 0.5rem;
-      padding-left: 0.64rem;
-    }
-
-    .note-card__step {
-      flex-direction: row;
-      align-items: baseline;
-      gap: 0.46rem;
-    }
-
-    .note-card__step small {
-      font-size: 0.48rem;
+    .focus-card__field-copy small {
+      letter-spacing: 0.02em;
     }
   }
 </style>

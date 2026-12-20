@@ -1,7 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ABOUT, CATEGORIES, SITE } from '../data/site';
+import { ABOUT, CATEGORIES, HERO, SITE } from '../data/site';
 import { getPublishedLogs } from '../lib/content';
 import { withBase } from '../lib/url';
 
@@ -37,7 +37,7 @@ const logsUrl = withBase('logs/');
             <div class="book-cover__monogram">{SITE.monogram}</div>
             <div class="book-cover__word">{SITE.brandTail}</div>
             <span class="book-cover__divider"><i></i><b></b><i></i></span>
-            <p class="book-cover__quote">把问题记下来，<br />让思考有迹可循。</p>
+            <p class="book-cover__quote">{HERO.quoteLines[0]}<br />{HERO.quoteLines[1]}</p>
           </div>
           <div class="book-cover__bottom">
             <span>Research &amp; Study</span>
@@ -121,7 +121,7 @@ const logsUrl = withBase('logs/');
           <p class="kicker"><span class="kicker__num">Inside</span><span class="kicker__rule"></span><span>四个抽屉</span></p>
           <h2 id="about-themes-title" class="about-themes__title">这里会写下<span>什么？</span></h2>
         </div>
-        <p class="about-themes__desc">读过的、学到的、试过的、想通的，分门别类收好。每一种颜色，都是一条慢慢生长的线索。</p>
+        <p class="about-themes__desc">四个方向，四种记录。</p>
       </header>
 
       <div class="topic-cards">

@@ -1,6 +1,6 @@
 # H·T Log
 
-> Hattie 的科研与学习手记 · 把问题记下来，让思考有迹可循。
+> Hattie 的科研与学习手记 · 计算机图形学 · 三维重建
 
 [![线上网站](https://img.shields.io/badge/%E7%BA%BF%E4%B8%8A%E7%BD%91%E7%AB%99-haotian--2007.github.io-b24c32)](https://haotian-2007.github.io/)
 [![部署](https://github.com/HaoTian-2007/HaoTian-2007.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/HaoTian-2007/HaoTian-2007.github.io/actions/workflows/deploy.yml)
@@ -14,6 +14,7 @@
 
 **H·T Log** 是 Hattie 的个人科研与学习日志。它用 Markdown 写作，由 Astro 生成静态网站，再通过 GitHub Actions 自动发布到 GitHub Pages。不需要购买服务器，也不需要懂前端框架，就可以一直写下去。
 
+- **简洁的欢迎式首页**：华文中宋排印、喜欢的诗句，以及右侧「计算机图形学 · 三维重建」研究方向卡片。
 - **四种记录方向**：文献阅读、学习笔记、实验记录、思考复盘，各有自己的颜色与档案。
 - **真正适合研习的排版**：中文长文阅读体验、公式（KaTeX）、代码高亮、表格、脚注、目录与阅读进度。
 - **找得到过去的自己**：全文搜索、方向与标签组合筛选、按年份归档、RSS 订阅。
@@ -99,7 +100,11 @@ pnpm test:site
 | 新日志模板 | [`templates/log-template.md`](templates/log-template.md) |
 | 部署设置 | [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) |
 
-关于页目前的自我介绍初稿是一个温和、通用的起点，请按你的真实经历和语气改写它。
+关于页目前写了一个简洁的初稿：Hattie，方向为计算机图形学中的三维重建。请继续按你的真实经历与语气补充它。
+
+### 关于字体
+
+网站优先使用 **华文中宋（STZhongsong）**：标题、诗句、导航与正文都会先尝试本机的华文中宋。它是系统商业字体，字体文件不随本仓库分发；在未安装华文中宋的设备上，会自动回退到开源的思源宋体 / 思源黑体（Fontsource 自带），布局不受影响。因此这台已安装华文中宋的电脑能看到你最喜欢的字形，而其他访客看到的是风格相近的宋体回退方案。
 
 ## 自动发布是如何工作的
 
@@ -148,7 +153,7 @@ https://haotian-2007.github.io/ 更新
 
 ## 技术栈
 
-Astro 5 · TypeScript · 原生 CSS · KaTeX · Fontsource 可变字体（Newsreader、Noto Serif SC、Noto Sans SC、JetBrains Mono）· @astrojs/rss · @astrojs/sitemap · pnpm · GitHub Actions · GitHub Pages。
+Astro 5 · TypeScript · 原生 CSS · KaTeX · 华文中宋（本机优先）与 Fontsource 回退字体（Newsreader、Noto Serif SC、Noto Sans SC、JetBrains Mono）· @astrojs/rss · @astrojs/sitemap · pnpm · GitHub Actions · GitHub Pages。
 
 ---
 
