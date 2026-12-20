@@ -57,10 +57,10 @@ function watchErrors(page) {
   return errors;
 }
 
-async function open(context, path, errors) {
+async function open(context, path, errors, waitUntil = 'networkidle') {
   const page = await context.newPage();
   if (errors) watchErrors(page);
-  const response = await page.goto(base + path, { waitUntil: 'networkidle' });
+  const response = await page.goto(base + path, { waitUntil, timeout: 60000 });
   await page.evaluate(() => document.fonts.ready);
   return { page, response };
 }
@@ -165,7 +165,8 @@ await test('响应式：1440 / 1024 / 768 / 390 / 360 宽度下没有横向溢�
   for (const width of [1440, 1024, 768, 390, 360]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'light' });
     for (const route of routes) {
-      const { page } = await open(context, route);
+      // 这一步只检查布局与字体渲染；远程验收时不必等待所有网络连接空闲。
+      const { page } = await open(context, route, undefined, 'load');
       const metrics = await page.evaluate(() => ({
         viewport: window.innerWidth,
         docWidth: document.documentElement.scrollWidth,
