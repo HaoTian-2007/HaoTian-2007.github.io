@@ -22,3 +22,7 @@ Thumbs.db
 .review/
 .playwright/
 .*-log.txt
+
+# 课程图片笔记的构建产物：由 scripts/prepare-course-notes.mjs 自动生成
+src/data/course-notes.generated.json
+public/notes/*/thumbs/*.webp

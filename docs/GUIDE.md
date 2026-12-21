@@ -130,7 +130,16 @@ sample: false
 
 **怎样读图册：** 打开课程后，左侧（手机上是顶部横向条）是页目录缩略图；点「上一页 / 下一页」、点缩略图，或按键盘 `←` `→` 都能翻页，`Home` / `End` 可跳首尾。点击正文图片会进入高清原图查看器，可用 `＋` `−` 或键盘 `+` `-` 缩放，在弹层里继续翻页，按 `Esc` 关闭。每页也可以点「查看原图」在新标签页打开。网址末尾的 `#page-03` 可以直达第 3 页，方便收藏。
 
-**以后怎样更新 Games202 或加新课程：** 图片已经在网站里了，不需要手动上传到某个后台。过两天把 `D:\Games202` 里的图片准备好后直接告诉我“更新 Games202 笔记”即可。若要自己动手，把原图按 `page-01.jpg`、`page-02.jpg`… 放进 `public/notes/games202/`，在 `public/notes/games202/thumbs/` 放同名 `.webp` 缩略图，再到 `src/data/course-notes.ts` 把 Games202 的 `status` 改成 `available` 并填好宽高；或者直接叫我处理。
+**以后怎样自己更新图片笔记（GitHub 网页即可，不用改代码）：**
+
+1. 打开 GitHub 仓库的 [`public/notes/games202`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/tree/main/public/notes/games202) 文件夹（更新已有课程就去 `games101` 或 `pytorch`）。
+2. 点右上角 **Add file → Upload files**。
+3. 把 `D:\Games202` 里的 `.jpg` / `.jpeg` / `.png` / `.webp` 图片直接拖进页面。文件名里带页码即可，例如 `p1.jpg`、`p2.jpg`…`p10.jpg` 或 `01.jpg`、`02.jpg`…，系统会按数字自然排序。一次可以选择多张图片一起上传。
+4. 等图片列表加载完，点绿色 **Commit changes**，选择直接提交到 `main`。
+5. GitHub Actions 会自动运行 `scripts/prepare-course-notes.mjs`：为每张原图生成 360px 宽的 `.webp` 缩略图、读取真实宽高、统计页数。无需你制作缩略图、无需修改 `src/data/course-notes.ts`、无需填写任何表格。
+6. 等 Actions 变绿后刷新 <https://haotian-2007.github.io/notes/>：Games202 会自动从「即将更新」变成可翻阅的图册，封面出现第一页缩略图，页数、笔记库总页数与 `/notes/games202/` 阅读器全部自动更新。
+
+几个小提示：原图不要改名成带空格的名字，页码数字放在文件名里即可；以后追加新一页，只需上传下一个编号（例如已有到 `p13.jpg`，就上传 `p14.jpg`）；删除 GitHub 文件夹里的某张原图，下次构建它就会从图册中消失。当前自动整理支持 `.jpg`、`.jpeg`、`.png`、`.webp`。
 
 ### 用文字写的课程笔记
 
@@ -343,7 +352,7 @@ print(x.mean())
 - `RESEARCH`：封面左侧研究方向名片的文字，目前是「计算机图形学 · 三维重建 / Computer Graphics · 3D Reconstruction」。以后方向变了，改这里即可。
 - `CATEGORIES`：四个记录方向的名称、描述和提示问题。
 - `COURSE_LIBRARY`：笔记库的标题与简介。
-- [`src/data/course-notes.ts`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/blob/main/src/data/course-notes.ts)：图片型课程的登记表。`COURSE_GALLERIES` 记录了 Games101（13 页）、PyTorch（6 页）与 Games202（即将更新）的名称、简介、颜色、状态与每页图片宽高。
+- [`src/data/course-notes.ts`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/blob/main/src/data/course-notes.ts)：课程书架的名称、简介与配色。页数、缩略图和每页宽高由构建脚本自动生成，不需要手动维护。
 - [`src/pages/2027/index.astro`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/blob/main/src/pages/2027/index.astro)：2027 年计划的文字内容在文件开头的 `sections` 里，分为「创造、山野、影像」，共 10 条。
 
 改完后提交，等待自动部署即可。关于页与四个方向的描述现在保留的是你亲手写下的版本，随时可以在 `ABOUT` 与 `CATEGORIES` 里继续修改。

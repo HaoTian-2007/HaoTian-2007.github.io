@@ -5,11 +5,12 @@
   "type": "module",
   "description": "H·T Log — Hattie 的科研与学习手记，一座用 Markdown 写作、由 Astro 与 GitHub Pages 驱动的小站。",
   "scripts": {
-    "dev": "astro dev",
+    "notes:sync": "node scripts/prepare-course-notes.mjs",
+    "dev": "node scripts/prepare-course-notes.mjs && astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/prepare-course-notes.mjs && astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "node scripts/prepare-course-notes.mjs && astro check",
     "test:site": "node tests/site.spec.mjs",
     "new": "node scripts/new-log.mjs"
   },
@@ -23,7 +24,8 @@
     "astro": "5.18.2",
     "katex": "0.19.1",
     "rehype-katex": "7.0.1",
-    "remark-math": "6.0.0"
+    "remark-math": "6.0.0",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
