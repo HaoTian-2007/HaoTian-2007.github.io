@@ -8,8 +8,10 @@ import { withBase } from '../lib/url';
 
 const logs = await getPublishedLogs();
 const latest = logs.slice(0, 3);
+const recentColumns = Math.max(1, Math.min(latest.length, 3));
 const sampleCount = logs.filter((log) => log.data.sample).length;
 const logsUrl = withBase('logs/');
+const notesUrl = withBase('notes/');
 
 const secondLine = HERO.titleLines[1];
 const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
@@ -40,6 +42,77 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
           <span>{HERO.quoteLines[0]}<br />{HERO.quoteLines[1]}</span>
         </p>
 
+        <div class="research-note" role="group" aria-label={`${RESEARCH.label}：${RESEARCH.field}中的${RESEARCH.topic}`}>
+          <div class="research-note__body">
+            <p class="research-note__label"><span aria-hidden="true"></span>{RESEARCH.label}<em>{RESEARCH.eyebrow}</em></p>
+            <p class="research-note__topic"><strong>{RESEARCH.topic}</strong><em>{RESEARCH.topicEn}</em></p>
+            <p class="research-note__field">{RESEARCH.field}<i aria-hidden="true">·</i>{RESEARCH.fieldEn}</p>
+          </div>
+          <div class="research-note__figure" aria-hidden="true">
+            <svg class="mesh" viewBox="0 0 132 132" fill="none" focusable="false">
+              <circle class="mesh__halo" cx="66" cy="66" r="59" />
+              <g class="mesh__faces">
+                <polygon points="20.4,81.2 36.1,95.7 61.9,116.1" />
+                <polygon points="108.6,88.4 90.6,100.1 61.9,116.1" />
+                <polygon points="23.4,43.6 41.4,31.9 20.4,81.2" />
+                <polygon points="111.6,50.8 95.9,36.3 108.6,88.4" />
+                <polygon points="41.4,31.9 70.1,15.9 95.9,36.3" />
+                <polygon points="65.2,76.7 108.6,88.4 61.9,116.1" />
+                <polygon points="65.2,76.7 20.4,81.2 61.9,116.1" />
+                <polygon points="65.2,76.7 95.9,36.3 108.6,88.4" />
+                <polygon points="41.4,31.9 65.2,76.7 20.4,81.2" />
+                <polygon points="41.4,31.9 65.2,76.7 95.9,36.3" />
+              </g>
+              <g class="mesh__edges">
+                <line x1="23.4" y1="43.6" x2="41.4" y2="31.9" />
+                <line x1="23.4" y1="43.6" x2="70.1" y2="15.9" />
+                <line x1="23.4" y1="43.6" x2="66.8" y2="55.3" />
+                <line x1="23.4" y1="43.6" x2="20.4" y2="81.2" />
+                <line x1="23.4" y1="43.6" x2="36.1" y2="95.7" />
+                <line x1="41.4" y1="31.9" x2="70.1" y2="15.9" />
+                <line x1="41.4" y1="31.9" x2="65.2" y2="76.7" />
+                <line x1="41.4" y1="31.9" x2="95.9" y2="36.3" />
+                <line x1="41.4" y1="31.9" x2="20.4" y2="81.2" />
+                <line x1="70.1" y1="15.9" x2="111.6" y2="50.8" />
+                <line x1="70.1" y1="15.9" x2="95.9" y2="36.3" />
+                <line x1="70.1" y1="15.9" x2="66.8" y2="55.3" />
+                <line x1="65.2" y1="76.7" x2="95.9" y2="36.3" />
+                <line x1="65.2" y1="76.7" x2="20.4" y2="81.2" />
+                <line x1="65.2" y1="76.7" x2="108.6" y2="88.4" />
+                <line x1="65.2" y1="76.7" x2="61.9" y2="116.1" />
+                <line x1="111.6" y1="50.8" x2="95.9" y2="36.3" />
+                <line x1="111.6" y1="50.8" x2="66.8" y2="55.3" />
+                <line x1="111.6" y1="50.8" x2="108.6" y2="88.4" />
+                <line x1="111.6" y1="50.8" x2="90.6" y2="100.1" />
+                <line x1="95.9" y1="36.3" x2="108.6" y2="88.4" />
+                <line x1="66.8" y1="55.3" x2="36.1" y2="95.7" />
+                <line x1="66.8" y1="55.3" x2="90.6" y2="100.1" />
+                <line x1="20.4" y1="81.2" x2="36.1" y2="95.7" />
+                <line x1="20.4" y1="81.2" x2="61.9" y2="116.1" />
+                <line x1="36.1" y1="95.7" x2="90.6" y2="100.1" />
+                <line x1="36.1" y1="95.7" x2="61.9" y2="116.1" />
+                <line x1="108.6" y1="88.4" x2="90.6" y2="100.1" />
+                <line x1="108.6" y1="88.4" x2="61.9" y2="116.1" />
+                <line x1="90.6" y1="100.1" x2="61.9" y2="116.1" />
+              </g>
+              <g class="mesh__nodes">
+                <circle cx="23.4" cy="43.6" r="1.6" class="mesh__node mesh__node--back" />
+                <circle cx="70.1" cy="15.9" r="1.6" class="mesh__node mesh__node--back" />
+                <circle cx="111.6" cy="50.8" r="1.6" class="mesh__node mesh__node--back" />
+                <circle cx="66.8" cy="55.3" r="1.6" class="mesh__node mesh__node--back" />
+                <circle cx="36.1" cy="95.7" r="1.6" class="mesh__node mesh__node--back" />
+                <circle cx="90.6" cy="100.1" r="1.6" class="mesh__node mesh__node--back" />
+                <circle cx="41.4" cy="31.9" r="2.45" class="mesh__node" />
+                <circle cx="65.2" cy="76.7" r="2.45" class="mesh__node" />
+                <circle cx="95.9" cy="36.3" r="2.45" class="mesh__node" />
+                <circle cx="20.4" cy="81.2" r="2.45" class="mesh__node" />
+                <circle cx="108.6" cy="88.4" r="2.45" class="mesh__node" />
+                <circle cx="61.9" cy="116.1" r="2.45" class="mesh__node" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
         <div class="hero__actions">
           <a class="btn btn--primary" href={logsUrl}>
             <span>翻开日志</span>
@@ -55,100 +128,37 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
       <div class="hero__stage">
         <div class="hero__panel" aria-hidden="true"></div>
         <div class="hero__decor-lines" aria-hidden="true"></div>
-        <Icon name="spark" size={38} class="hero__spark" />
+        <span class="hero__spark" aria-hidden="true"><Icon name="spark" size={38} /></span>
         <span class="hero__ring" aria-hidden="true"></span>
 
-        <div class="focus-stack" role="group" aria-label={`${RESEARCH.label}：${RESEARCH.field}中的${RESEARCH.topic}`}>
-          <span class="focus-stack__under" aria-hidden="true"></span>
-          <div class="focus-card">
-            <div class="focus-card__top">
-              <span class="focus-card__label"><i aria-hidden="true"></i>{RESEARCH.eyebrow}</span>
-              <span>{RESEARCH.number}</span>
-            </div>
+        <div class="hero__menu">
+          <a class="library-button" href={notesUrl}>
+            <span class="library-button__icon" aria-hidden="true"><Icon name="library" size={25} /></span>
+            <span class="library-button__copy">
+              <small>Course notes</small>
+              <strong>笔记库</strong>
+              <span>各课程的学习笔记</span>
+            </span>
+            <span class="library-button__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
+          </a>
 
-            <div class="focus-card__main">
-              <div class="focus-card__copy">
-                <p class="focus-card__kicker">{RESEARCH.label}</p>
-                <h2 class="focus-card__title">{RESEARCH.topic}</h2>
-                <p class="focus-card__en">{RESEARCH.topicEn}</p>
-              </div>
-
-              <div class="focus-card__figure" aria-hidden="true">
-                <svg class="mesh" viewBox="0 0 132 132" fill="none" focusable="false">
-                  <circle class="mesh__halo" cx="66" cy="66" r="59" />
-                  <g class="mesh__faces">
-                    <polygon points="20.4,81.2 36.1,95.7 61.9,116.1" />
-                    <polygon points="108.6,88.4 90.6,100.1 61.9,116.1" />
-                    <polygon points="23.4,43.6 41.4,31.9 20.4,81.2" />
-                    <polygon points="111.6,50.8 95.9,36.3 108.6,88.4" />
-                    <polygon points="41.4,31.9 70.1,15.9 95.9,36.3" />
-                    <polygon points="65.2,76.7 108.6,88.4 61.9,116.1" />
-                    <polygon points="65.2,76.7 20.4,81.2 61.9,116.1" />
-                    <polygon points="65.2,76.7 95.9,36.3 108.6,88.4" />
-                    <polygon points="41.4,31.9 65.2,76.7 20.4,81.2" />
-                    <polygon points="41.4,31.9 65.2,76.7 95.9,36.3" />
-                  </g>
-                  <g class="mesh__edges">
-                    <line x1="23.4" y1="43.6" x2="41.4" y2="31.9" />
-                    <line x1="23.4" y1="43.6" x2="70.1" y2="15.9" />
-                    <line x1="23.4" y1="43.6" x2="66.8" y2="55.3" />
-                    <line x1="23.4" y1="43.6" x2="20.4" y2="81.2" />
-                    <line x1="23.4" y1="43.6" x2="36.1" y2="95.7" />
-                    <line x1="41.4" y1="31.9" x2="70.1" y2="15.9" />
-                    <line x1="41.4" y1="31.9" x2="65.2" y2="76.7" />
-                    <line x1="41.4" y1="31.9" x2="95.9" y2="36.3" />
-                    <line x1="41.4" y1="31.9" x2="20.4" y2="81.2" />
-                    <line x1="70.1" y1="15.9" x2="111.6" y2="50.8" />
-                    <line x1="70.1" y1="15.9" x2="95.9" y2="36.3" />
-                    <line x1="70.1" y1="15.9" x2="66.8" y2="55.3" />
-                    <line x1="65.2" y1="76.7" x2="95.9" y2="36.3" />
-                    <line x1="65.2" y1="76.7" x2="20.4" y2="81.2" />
-                    <line x1="65.2" y1="76.7" x2="108.6" y2="88.4" />
-                    <line x1="65.2" y1="76.7" x2="61.9" y2="116.1" />
-                    <line x1="111.6" y1="50.8" x2="95.9" y2="36.3" />
-                    <line x1="111.6" y1="50.8" x2="66.8" y2="55.3" />
-                    <line x1="111.6" y1="50.8" x2="108.6" y2="88.4" />
-                    <line x1="111.6" y1="50.8" x2="90.6" y2="100.1" />
-                    <line x1="95.9" y1="36.3" x2="108.6" y2="88.4" />
-                    <line x1="66.8" y1="55.3" x2="36.1" y2="95.7" />
-                    <line x1="66.8" y1="55.3" x2="90.6" y2="100.1" />
-                    <line x1="20.4" y1="81.2" x2="36.1" y2="95.7" />
-                    <line x1="20.4" y1="81.2" x2="61.9" y2="116.1" />
-                    <line x1="36.1" y1="95.7" x2="90.6" y2="100.1" />
-                    <line x1="36.1" y1="95.7" x2="61.9" y2="116.1" />
-                    <line x1="108.6" y1="88.4" x2="90.6" y2="100.1" />
-                    <line x1="108.6" y1="88.4" x2="61.9" y2="116.1" />
-                    <line x1="90.6" y1="100.1" x2="61.9" y2="116.1" />
-                  </g>
-                  <g class="mesh__nodes">
-                    <circle cx="23.4" cy="43.6" r="1.6" class="mesh__node mesh__node--back" />
-                    <circle cx="70.1" cy="15.9" r="1.6" class="mesh__node mesh__node--back" />
-                    <circle cx="111.6" cy="50.8" r="1.6" class="mesh__node mesh__node--back" />
-                    <circle cx="66.8" cy="55.3" r="1.6" class="mesh__node mesh__node--back" />
-                    <circle cx="36.1" cy="95.7" r="1.6" class="mesh__node mesh__node--back" />
-                    <circle cx="90.6" cy="100.1" r="1.6" class="mesh__node mesh__node--back" />
-                    <circle cx="41.4" cy="31.9" r="2.45" class="mesh__node" />
-                    <circle cx="65.2" cy="76.7" r="2.45" class="mesh__node" />
-                    <circle cx="95.9" cy="36.3" r="2.45" class="mesh__node" />
-                    <circle cx="20.4" cy="81.2" r="2.45" class="mesh__node" />
-                    <circle cx="108.6" cy="88.4" r="2.45" class="mesh__node" />
-                    <circle cx="61.9" cy="116.1" r="2.45" class="mesh__node" />
-                  </g>
-                </svg>
-              </div>
-            </div>
-
-            <div class="focus-card__footer">
-              <div class="focus-card__field">
-                <span class="focus-card__field-mark" aria-hidden="true"><Icon name="spark" size={15} /></span>
-                <span class="focus-card__field-copy">
-                  <strong>{RESEARCH.field}</strong>
-                  <small>{RESEARCH.fieldEn}</small>
-                </span>
-              </div>
-              <span class="focus-card__stamp" aria-hidden="true">{RESEARCH.stamp}</span>
-            </div>
-          </div>
+          <nav class="cover-directions" aria-label="按记录方向浏览">
+            <p class="cover-directions__title">四个方向<em aria-hidden="true">Four threads</em></p>
+            <ul class="cover-directions__list">
+              {
+                CATEGORIES.map((category) => (
+                  <li>
+                    <a class="cover-direction" data-tone={category.tone} href={`${logsUrl}?category=${encodeURIComponent(category.name)}`}>
+                      <span class="cover-direction__icon" aria-hidden="true"><Icon name={category.icon} size={18} /></span>
+                      <span class="cover-direction__name">{category.name}</span>
+                      <span class="cover-direction__en" aria-hidden="true">{category.en}</span>
+                      <span class="cover-direction__arrow" aria-hidden="true"><Icon name="chevron-right" size={15} /></span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
         </div>
       </div>
     </div>
@@ -169,7 +179,7 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
 
       {
         latest.length > 0 ? (
-          <div class="recent__grid">
+          <div class="recent__grid" style={`--recent-columns: ${recentColumns}`}>
             {latest.map((entry, index) => (
               <div class="recent__item" style={`--delay: ${120 + index * 90}ms`}>
                 <LogCard entry={entry} />
@@ -196,30 +206,6 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
       }
     </div>
   </section>
-
-  <section class="directions" aria-labelledby="directions-title">
-    <div class="container">
-      <div class="directions__head">
-        <h2 id="directions-title" class="directions__title">四个方向</h2>
-        <span class="directions__sub" aria-hidden="true">Four threads</span>
-      </div>
-      <nav class="directions__nav" aria-label="按记录方向浏览">
-        {
-          CATEGORIES.map((category) => (
-            <a
-              class="direction"
-              data-tone={category.tone}
-              href={`${logsUrl}?category=${encodeURIComponent(category.name)}`}
-            >
-              <span class="direction__icon"><Icon name={category.icon} size={20} /></span>
-              <span class="direction__name">{category.name}</span>
-              <span class="direction__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
-            </a>
-          ))
-        }
-      </nav>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
@@ -227,14 +213,14 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
 
   .hero {
     position: relative;
-    padding: clamp(3rem, 6.3vw, 5.65rem) 0 clamp(2.3rem, 4.5vw, 3.6rem);
+    padding: clamp(2.8rem, 5.6vw, 5rem) 0 clamp(2.3rem, 4.4vw, 3.5rem);
   }
 
   .hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     align-items: center;
-    gap: clamp(2.5rem, 5.4vw, 5.25rem);
+    gap: clamp(2.5rem, 5vw, 4.75rem);
   }
 
   .hero__content {
@@ -264,11 +250,11 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
   }
 
   .hero__title {
-    margin-top: 1.35rem;
+    margin-top: 1.2rem;
     font-family: var(--font-serif);
-    font-size: clamp(3.25rem, 6.35vw, 5.65rem);
+    font-size: clamp(3.2rem, 6.15vw, 5.45rem);
     font-weight: 520;
-    line-height: 1.25;
+    line-height: 1.24;
     letter-spacing: 0.01em;
     color: var(--ink);
     animation: hero-rise 0.95s var(--ease-out) 0.09s both;
@@ -312,14 +298,14 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     display: flex;
     align-items: flex-start;
     gap: 0.2rem;
-    margin-top: 1.85rem;
+    margin-top: 1.55rem;
     color: var(--ink-soft);
     font-family: var(--font-serif);
-    font-size: clamp(1.11rem, 1.55vw, 1.32rem);
+    font-size: clamp(1.1rem, 1.52vw, 1.3rem);
     font-weight: 400;
-    line-height: 2.03;
+    line-height: 2.02;
     letter-spacing: 0.075em;
-    animation: hero-rise 0.9s var(--ease-out) 0.22s both;
+    animation: hero-rise 0.9s var(--ease-out) 0.2s both;
   }
 
   .hero__quote-mark {
@@ -334,13 +320,185 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     opacity: 0.7;
   }
 
+  /* Research direction: now part of the left-hand introduction. */
+
+  .research-note {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 1.05rem;
+    max-width: 100%;
+    margin-top: 1.7rem;
+    padding: 0.86rem 0.95rem 0.88rem 1.22rem;
+    overflow: hidden;
+    color: #22312a;
+    background:
+      linear-gradient(120deg, rgb(255 255 255 / 0.36), transparent 44%),
+      #fbf4e4;
+    border: 1px solid rgb(74 57 30 / 0.11);
+    border-radius: 1rem;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.32),
+      0 22px 40px -28px rgb(74 57 30 / 0.38);
+    animation: hero-rise 0.9s var(--ease-out) 0.29s both;
+  }
+
+  .research-note::before {
+    content: '';
+    position: absolute;
+    top: 0.85rem;
+    bottom: 0.85rem;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(#c25537, #e18b65);
+  }
+
+  .research-note__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .research-note__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.42rem;
+    color: #a3442d;
+    font-family: var(--font-serif);
+    font-size: 0.77rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.65;
+    white-space: nowrap;
+  }
+
+  .research-note__label > span {
+    align-self: center;
+    width: 0.36rem;
+    height: 0.36rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #b24c32;
+    box-shadow: 0 0 0 3px #f2ddd2;
+  }
+
+  .research-note__label em {
+    margin-left: 0.1rem;
+    color: #9a796a;
+    font-family: var(--font-mono);
+    font-size: 0.565rem;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .research-note__topic {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.08rem 0.55rem;
+    margin-top: 0.16rem;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
+  .research-note__topic strong {
+    color: #213128;
+    font-family: var(--font-serif);
+    font-size: clamp(1.42rem, 2.05vw, 1.64rem);
+    font-weight: 500;
+    letter-spacing: 0.085em;
+    line-height: 1.48;
+  }
+
+  .research-note__topic em {
+    color: #b04d32;
+    font-family: var(--font-display);
+    font-size: clamp(0.96rem, 1.22vw, 1.07rem);
+    font-style: italic;
+    font-weight: 480;
+    letter-spacing: 0.006em;
+  }
+
+  .research-note__field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.12rem 0.38rem;
+    margin-top: 0.12rem;
+    color: #756b5d;
+    font-family: var(--font-serif);
+    font-size: 0.77rem;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    line-height: 1.65;
+    white-space: nowrap;
+  }
+
+  .research-note__field i {
+    color: #b24c32;
+    font-style: normal;
+    opacity: 0.75;
+  }
+
+  .research-note__figure {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 4.95rem;
+    height: 4.95rem;
+  }
+
+  .mesh {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: mesh-float 6s ease-in-out infinite alternate;
+  }
+
+  .mesh__halo {
+    fill: rgb(39 101 86 / 0.065);
+    stroke: rgb(39 101 86 / 0.16);
+    stroke-width: 0.8;
+    stroke-dasharray: 2.4 3.4;
+  }
+
+  .mesh__face {
+    fill: rgb(39 101 86 / 0.075);
+  }
+
+  .mesh__face:nth-child(even) {
+    fill: rgb(178 76 50 / 0.07);
+  }
+
+  .mesh__edges {
+    stroke: #2d6254;
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    opacity: 0.62;
+  }
+
+  .mesh__node {
+    fill: #b24c32;
+    stroke: #fbf4e4;
+    stroke-width: 1.15;
+  }
+
+  .mesh__node--back {
+    fill: #3d7465;
+    stroke: none;
+    opacity: 0.36;
+  }
+
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.9rem 1.35rem;
-    margin-top: 2.2rem;
-    animation: hero-rise 0.9s var(--ease-out) 0.32s both;
+    margin-top: 1.8rem;
+    animation: hero-rise 0.9s var(--ease-out) 0.39s both;
   }
 
   .hero__actions .btn--primary {
@@ -348,18 +506,22 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     padding-inline: 1.55rem;
   }
 
-  /* ---------- Hero artwork ---------- */
+  /* ---------- Right-hand cover menu ---------- */
 
   .hero__stage {
     position: relative;
-    min-height: 31.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30rem;
+    padding: 0.8rem 0;
     isolation: isolate;
     perspective: 1200px;
   }
 
   .hero__panel {
     position: absolute;
-    inset: 0.75rem -0.15rem 0.55rem 0.9rem;
+    inset: 0.55rem -0.15rem 0.45rem 0.9rem;
     z-index: -3;
     overflow: hidden;
     border-radius: 2.6rem 2.6rem 2.6rem 8.25rem;
@@ -417,7 +579,7 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
 
   .hero__ring {
     position: absolute;
-    top: 1.95rem;
+    top: 1.9rem;
     right: 3.4rem;
     z-index: -1;
     width: 2.7rem;
@@ -440,272 +602,296 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
 
   .hero__spark {
     position: absolute;
-    top: 2.05rem;
+    top: 2rem;
     right: 1.65rem;
     z-index: 4;
+    display: grid;
+    place-items: center;
     color: #f2b591;
     opacity: 0.92;
     filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.16));
     animation: spark-float 5.5s ease-in-out infinite alternate;
   }
 
-  .focus-stack {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 2;
-    width: min(79%, 24rem);
-    transform: translate(-51%, -50%) rotate(-2.1deg);
-    animation: focus-in 1.05s var(--ease-out) 0.38s both;
-  }
-
-  .focus-stack__under {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    border-radius: 0.82rem;
-    background: #d8c5a2;
-    box-shadow: 0 22px 40px -26px rgb(0 0 0 / 0.55);
-    transform: rotate(4.4deg) translate(0.45rem, 0.38rem);
-  }
-
-  .focus-card {
+  .hero__menu {
     position: relative;
-    z-index: 1;
-    padding: 1.8rem 1.75rem 1.45rem 1.95rem;
-    overflow: hidden;
-    border-radius: 0.8rem;
+    z-index: 2;
+    width: min(81%, 24rem);
+    padding: 1rem;
+    border-radius: 1.18rem;
     background:
-      linear-gradient(120deg, rgb(255 255 255 / 0.45), transparent 42%),
+      linear-gradient(125deg, rgb(255 255 255 / 0.38), transparent 42%),
       #fbf4e4;
-    color: #22312a;
     box-shadow:
       inset 0 0 0 1px rgb(74 57 30 / 0.08),
-      0 30px 50px -28px rgb(3 15 11 / 0.62);
+      0 30px 50px -28px rgb(3 15 11 / 0.64);
+    transform: rotate(-1.35deg);
+    animation: menu-in 1.02s var(--ease-out) 0.36s both;
   }
 
-  .focus-card::before {
-    content: '';
-    position: absolute;
-    top: 1.55rem;
-    bottom: 1.55rem;
-    left: 0;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: linear-gradient(#c25537, #e18b65);
+  .library-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.88rem;
+    padding: 1.02rem 1.05rem 1.02rem 1.1rem;
+    overflow: hidden;
+    color: #fff8eb;
+    background:
+      radial-gradient(circle at 88% 8%, rgb(255 228 193 / 0.2), transparent 34%),
+      linear-gradient(140deg, #c05b3c 0%, #ad482e 56%, #983920 100%);
+    border-radius: 0.92rem;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.17),
+      0 17px 28px -17px rgb(105 37 19 / 0.72);
+    text-decoration: none;
+    transition:
+      transform 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out),
+      filter 0.3s ease;
   }
 
-  .focus-card::after {
+  .library-button::after {
     content: '';
     position: absolute;
-    top: 0;
-    right: 0;
-    width: 3.5rem;
-    height: 3.5rem;
-    background: linear-gradient(225deg, rgb(196 173 133 / 0.32) 0 49%, transparent 50%);
-    opacity: 0.8;
+    right: -2.2rem;
+    bottom: -3.2rem;
+    width: 7rem;
+    height: 7rem;
+    border: 1px solid rgb(255 242 222 / 0.13);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1.1rem rgb(255 242 222 / 0.045),
+      0 0 0 1.12rem rgb(255 242 222 / 0.075);
     pointer-events: none;
   }
 
-  .focus-card__top {
+  .library-button:hover {
+    filter: saturate(1.04) brightness(1.035);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.2),
+      0 22px 32px -17px rgb(105 37 19 / 0.78);
+    transform: translateY(-3px);
+  }
+
+  .library-button:focus-visible {
+    outline: 2px solid #f3b591;
+    outline-offset: 4px;
+  }
+
+  .library-button__icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    color: #fff3db;
+    background: rgb(255 246 230 / 0.135);
+    border: 1px solid rgb(255 244 224 / 0.24);
+    border-radius: 0.82rem;
+  }
+
+  .library-button__copy {
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    color: #7b6d59;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .library-button__copy small {
+    color: rgb(255 241 220 / 0.74);
     font-family: var(--font-mono);
-    font-size: 0.585rem;
+    font-size: 0.545rem;
     font-weight: 500;
     letter-spacing: 0.155em;
     line-height: 1.6;
     text-transform: uppercase;
   }
 
-  .focus-card__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .focus-card__label i {
-    display: inline-block;
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: #bf5236;
-    box-shadow: 0 0 0 3px rgb(191 82 54 / 0.13);
-  }
-
-  .focus-card__main {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem;
-    margin-top: 1.45rem;
-  }
-
-  .focus-card__copy {
-    min-width: 0;
-  }
-
-  .focus-card__kicker {
-    color: #aa4b32;
-    font-family: var(--font-sans);
-    font-size: 0.79rem;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    line-height: 1.7;
-    white-space: nowrap;
-  }
-
-  .focus-card__title {
-    margin-top: 0.32rem;
-    color: #213128;
+  .library-button__copy strong {
+    margin-top: 0.08rem;
+    color: #fffaf0;
     font-family: var(--font-serif);
-    font-size: clamp(2.1rem, 3vw, 2.7rem);
+    font-size: 1.58rem;
     font-weight: 500;
-    line-height: 1.36;
-    letter-spacing: 0.075em;
-    white-space: nowrap;
+    letter-spacing: 0.13em;
+    line-height: 1.38;
   }
 
-  .focus-card__en {
-    margin-top: 0.22rem;
-    color: #b04d32;
-    font-family: var(--font-display);
-    font-size: clamp(1.06rem, 1.45vw, 1.27rem);
-    font-style: italic;
-    font-weight: 480;
-    letter-spacing: 0.005em;
-    line-height: 1.45;
-    white-space: nowrap;
+  .library-button__copy > span {
+    margin-top: 0.04rem;
+    color: rgb(255 244 225 / 0.84);
+    font-family: var(--font-serif);
+    font-size: 0.735rem;
+    font-weight: 400;
+    letter-spacing: 0.065em;
+    line-height: 1.65;
   }
 
-  .focus-card__figure {
+  .library-button__arrow {
+    position: relative;
+    z-index: 1;
     display: grid;
     flex: 0 0 auto;
     place-items: center;
-    width: 7.15rem;
-    height: 7.15rem;
-    margin-right: -0.15rem;
-  }
-
-  .mesh {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    animation: mesh-float 6s ease-in-out infinite alternate;
-  }
-
-  .mesh__halo {
-    fill: rgb(39 101 86 / 0.055);
-    stroke: rgb(39 101 86 / 0.14);
-    stroke-width: 0.8;
-    stroke-dasharray: 2.4 3.4;
-  }
-
-  .mesh__face {
-    fill: rgb(39 101 86 / 0.07);
-  }
-
-  .mesh__face:nth-child(even) {
-    fill: rgb(178 76 50 / 0.065);
-  }
-
-  .mesh__edges {
-    stroke: #2d6254;
-    stroke-width: 1.05;
-    stroke-linecap: round;
-    opacity: 0.6;
-  }
-
-  .mesh__node {
-    fill: #b24c32;
-    stroke: #fbf4e4;
-    stroke-width: 1.15;
-  }
-
-  .mesh__node--back {
-    fill: #3d7465;
-    stroke: none;
-    opacity: 0.36;
-  }
-
-  .focus-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.22rem;
-    padding-top: 1.02rem;
-    border-top: 1px dashed rgb(34 49 42 / 0.2);
-  }
-
-  .focus-card__field {
-    display: flex;
-    align-items: center;
-    gap: 0.62rem;
-    min-width: 0;
-  }
-
-  .focus-card__field-mark {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 2.08rem;
-    height: 2.08rem;
-    color: #b24c32;
-    background: rgb(178 76 50 / 0.095);
-    border: 1px solid rgb(178 76 50 / 0.19);
+    width: 2.22rem;
+    height: 2.22rem;
+    color: #fff3db;
+    border: 1px solid rgb(255 244 224 / 0.3);
     border-radius: 50%;
+    transition:
+      background-color 0.3s ease,
+      transform 0.4s var(--ease-out);
   }
 
-  .focus-card__field-copy {
+  .library-button:hover .library-button__arrow {
+    background: rgb(255 246 230 / 0.16);
+    transform: translate(2px, -2px);
+  }
+
+  .cover-directions {
+    margin-top: 0.9rem;
+    padding: 0 0.1rem;
+  }
+
+  .cover-directions__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.2rem 0.55rem 0.46rem;
+    color: #33493f;
+    font-family: var(--font-serif);
+    font-size: 0.79rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    line-height: 1.7;
+  }
+
+  .cover-directions__title em {
+    color: #94816d;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-style: italic;
+    font-weight: 430;
+    letter-spacing: 0.02em;
+  }
+
+  .cover-directions__list {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    gap: 0.22rem;
+    list-style: none;
   }
 
-  .focus-card__field-copy strong {
+  .cover-direction {
+    --tone: #a9462e;
+    --tone-soft: #f2ddd2;
+    --tone-line: rgb(169 70 46 / 0.28);
+
+    display: flex;
+    align-items: center;
+    gap: 0.68rem;
+    padding: 0.48rem 0.58rem;
+    color: #22312a;
+    border-radius: 0.72rem;
+    text-decoration: none;
+    transition:
+      background-color 0.26s ease,
+      transform 0.34s var(--ease-out);
+  }
+
+  .cover-direction[data-tone='teal'] {
+    --tone: #286a5d;
+    --tone-soft: #dcebe5;
+    --tone-line: rgb(40 106 93 / 0.28);
+  }
+
+  .cover-direction[data-tone='ochre'] {
+    --tone: #8a621c;
+    --tone-soft: #f1e6c8;
+    --tone-line: rgb(138 98 28 / 0.3);
+  }
+
+  .cover-direction[data-tone='plum'] {
+    --tone: #6b517c;
+    --tone-soft: #ece1ef;
+    --tone-line: rgb(107 81 124 / 0.28);
+  }
+
+  .cover-direction:hover {
+    background: color-mix(in srgb, var(--tone) 7%, transparent);
+    transform: translateX(3px);
+  }
+
+  .cover-direction__icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 2.06rem;
+    height: 2.06rem;
+    color: var(--tone);
+    background: var(--tone-soft);
+    border: 1px solid var(--tone-line);
+    border-radius: 50%;
+    transition:
+      color 0.28s ease,
+      background-color 0.28s ease,
+      transform 0.4s var(--ease-out);
+  }
+
+  .cover-direction:hover .cover-direction__icon {
+    color: #fff9f1;
+    background: var(--tone);
+    transform: rotate(-7deg);
+  }
+
+  .cover-direction__name {
     color: #22312a;
     font-family: var(--font-serif);
-    font-size: 1.04rem;
+    font-size: 0.985rem;
     font-weight: 500;
-    letter-spacing: 0.085em;
-    line-height: 1.55;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
     white-space: nowrap;
+    transition: color 0.24s ease;
   }
 
-  .focus-card__field-copy small {
-    margin-top: 0.07rem;
-    color: #7b6f5f;
-    font-family: var(--font-mono);
-    font-size: 0.55rem;
-    font-weight: 450;
-    letter-spacing: 0.075em;
-    line-height: 1.7;
-    text-transform: uppercase;
-    white-space: nowrap;
+  .cover-direction:hover .cover-direction__name {
+    color: var(--tone);
   }
 
-  .focus-card__stamp {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 3.1rem;
-    height: 3.1rem;
-    color: #b64e32;
-    border: 1.5px solid #b64e32;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px rgb(182 78 50 / 0.72);
+  .cover-direction__en {
+    margin-left: 0.05rem;
+    color: #8c7d6b;
     font-family: var(--font-display);
-    font-size: 1.02rem;
+    font-size: 0.8rem;
     font-style: italic;
-    font-weight: 560;
-    letter-spacing: 0.01em;
-    line-height: 1;
-    opacity: 0.86;
-    transform: rotate(-10deg);
+    font-weight: 430;
+    letter-spacing: 0.012em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .cover-direction__arrow {
+    display: grid;
+    flex: 0 1 auto;
+    place-items: center;
+    margin-left: auto;
+    color: #a09483;
+    opacity: 0.8;
+    transition:
+      color 0.24s ease,
+      transform 0.34s var(--ease-out);
+  }
+
+  .cover-direction:hover .cover-direction__arrow {
+    color: var(--tone);
+    opacity: 1;
+    transform: translateX(2px);
   }
 
   /* ---------- Shared section headings ---------- */
@@ -789,14 +975,14 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
   /* ---------- Recent notes ---------- */
 
   .recent {
-    padding-top: clamp(2.3rem, 4.3vw, 3.5rem);
+    padding-top: clamp(2.1rem, 4vw, 3.25rem);
   }
 
   .recent__grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--recent-columns, 3), minmax(0, 1fr));
     gap: 1.4rem;
-    margin-top: 2.35rem;
+    margin-top: 2.2rem;
   }
 
   .recent__item {
@@ -827,7 +1013,7 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
   }
 
   .recent__empty {
-    margin-top: 2.35rem;
+    margin-top: 2.2rem;
     padding: 3.5rem 2rem;
     text-align: center;
     background: var(--paper-raised);
@@ -862,186 +1048,6 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     margin-top: 1.65rem;
   }
 
-  /* ---------- Four directions (compact index) ---------- */
-
-  .directions {
-    margin-top: clamp(3.8rem, 6.5vw, 5.75rem);
-    padding: clamp(2.35rem, 4.3vw, 3.35rem) 0 clamp(2.6rem, 4.6vw, 3.55rem);
-    background: var(--paper-soft);
-    border-block: 1px solid var(--line);
-  }
-
-  .directions__head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-
-  .directions__title {
-    font-family: var(--font-serif);
-    font-size: clamp(1.48rem, 2vw, 1.78rem);
-    font-weight: 520;
-    line-height: 1.45;
-    letter-spacing: 0.085em;
-  }
-
-  .directions__sub {
-    color: var(--ink-muted);
-    font-family: var(--font-display);
-    font-size: 0.94rem;
-    font-style: italic;
-    font-weight: 430;
-    letter-spacing: 0.02em;
-  }
-
-  .directions__nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 1.45rem;
-  }
-
-  .direction {
-    --tone: #a9462e;
-    --tone-soft: #f2ddd2;
-    --tone-line: rgb(169 70 46 / 0.28);
-
-    display: flex;
-    align-items: center;
-    gap: 0.78rem;
-    min-width: 0;
-    padding: 0.9rem 0.95rem;
-    color: var(--ink);
-    background: color-mix(in srgb, var(--paper-raised) 68%, transparent);
-    border: 1px solid var(--line);
-    border-radius: 0.9rem;
-    box-shadow: var(--shadow-card);
-    text-decoration: none;
-    transition:
-      transform 0.42s var(--ease-out),
-      border-color 0.3s ease,
-      background-color 0.3s ease,
-      box-shadow 0.42s var(--ease-out);
-  }
-
-  .direction[data-tone='teal'] {
-    --tone: #286a5d;
-    --tone-soft: #dcebe5;
-    --tone-line: rgb(40 106 93 / 0.28);
-  }
-
-  .direction[data-tone='ochre'] {
-    --tone: #8a621c;
-    --tone-soft: #f1e6c8;
-    --tone-line: rgb(138 98 28 / 0.3);
-  }
-
-  .direction[data-tone='plum'] {
-    --tone: #6b517c;
-    --tone-soft: #ece1ef;
-    --tone-line: rgb(107 81 124 / 0.28);
-  }
-
-  :global([data-theme='dark']) .direction {
-    --tone: #eb9a7e;
-    --tone-soft: rgb(235 154 126 / 0.13);
-    --tone-line: rgb(235 154 126 / 0.36);
-  }
-
-  :global([data-theme='dark']) .direction[data-tone='teal'] {
-    --tone: #76c5b2;
-    --tone-soft: rgb(118 197 178 / 0.13);
-    --tone-line: rgb(118 197 178 / 0.34);
-  }
-
-  :global([data-theme='dark']) .direction[data-tone='ochre'] {
-    --tone: #dfba70;
-    --tone-soft: rgb(223 186 112 / 0.13);
-    --tone-line: rgb(223 186 112 / 0.34);
-  }
-
-  :global([data-theme='dark']) .direction[data-tone='plum'] {
-    --tone: #c8aae0;
-    --tone-soft: rgb(200 170 224 / 0.13);
-    --tone-line: rgb(200 170 224 / 0.34);
-  }
-
-  .direction:hover {
-    background: var(--paper-raised);
-    border-color: var(--tone-line);
-    box-shadow: var(--shadow-float);
-    transform: translateY(-3px);
-  }
-
-  .direction__icon {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 2.55rem;
-    height: 2.55rem;
-    color: var(--tone);
-    background: var(--tone-soft);
-    border: 1px solid var(--tone-line);
-    border-radius: 50%;
-    transition:
-      color 0.3s ease,
-      background-color 0.3s ease,
-      transform 0.42s var(--ease-out);
-  }
-
-  .direction:hover .direction__icon {
-    color: #fff9f1;
-    background: var(--tone);
-    transform: rotate(-7deg);
-  }
-
-  :global([data-theme='dark']) .direction:hover .direction__icon {
-    color: #14211b;
-  }
-
-  .direction__name {
-    flex: 1;
-    color: var(--ink);
-    font-family: var(--font-serif);
-    font-size: 1.075rem;
-    font-weight: 520;
-    letter-spacing: 0.075em;
-    line-height: 1.5;
-    white-space: nowrap;
-    transition: color 0.25s ease;
-  }
-
-  .direction:hover .direction__name {
-    color: var(--tone);
-  }
-
-  .direction__arrow {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 1.95rem;
-    height: 1.95rem;
-    color: var(--ink-muted);
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    transition:
-      color 0.3s ease,
-      background-color 0.3s ease,
-      border-color 0.3s ease,
-      transform 0.4s var(--ease-out);
-  }
-
-  .direction:hover .direction__arrow {
-    color: var(--paper-raised);
-    background: var(--tone);
-    border-color: var(--tone);
-    transform: translate(1px, -1px);
-  }
-
-  :global([data-theme='dark']) .direction:hover .direction__arrow {
-    color: #14211b;
-  }
-
   /* ---------- Motion ---------- */
 
   @keyframes hero-rise {
@@ -1066,14 +1072,14 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     }
   }
 
-  @keyframes focus-in {
+  @keyframes menu-in {
     from {
       opacity: 0;
-      transform: translate(-48%, -44%) rotate(3.2deg) scale(0.96);
+      transform: translateY(1.3rem) rotate(2deg) scale(0.965);
     }
     to {
       opacity: 1;
-      transform: translate(-51%, -50%) rotate(-2.1deg);
+      transform: rotate(-1.35deg);
     }
   }
 
@@ -1096,10 +1102,10 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
 
   @keyframes mesh-float {
     from {
-      transform: translateY(0.1rem) rotate(-1.5deg);
+      transform: translateY(0.08rem) rotate(-1.5deg);
     }
     to {
-      transform: translateY(-0.22rem) rotate(1.5deg);
+      transform: translateY(-0.18rem) rotate(1.5deg);
     }
   }
 
@@ -1118,30 +1124,30 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
 
   @media (max-width: 1080px) {
     .hero__grid {
-      gap: 2.75rem;
+      gap: 2.5rem;
     }
 
     .hero__stage {
-      min-height: 30rem;
+      min-height: 29rem;
     }
 
-    .focus-stack {
-      width: min(83%, 23rem);
+    .hero__menu {
+      width: min(84%, 23.5rem);
     }
   }
 
   @media (max-width: 980px) {
     .hero {
-      padding-top: 3.3rem;
+      padding-top: 3.15rem;
     }
 
     .hero__grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 3rem;
+      gap: 2.25rem;
     }
 
     .hero__content {
-      max-width: 40rem;
+      max-width: 42rem;
     }
 
     .hero__title {
@@ -1149,13 +1155,14 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     }
 
     .hero__stage {
-      width: min(100%, 31rem);
-      min-height: 31.25rem;
+      width: min(100%, 28rem);
+      min-height: 0;
       margin-inline: auto;
+      padding: 0.85rem 0;
     }
 
-    .focus-stack {
-      width: min(76%, 24rem);
+    .hero__menu {
+      width: min(88%, 24rem);
     }
   }
 
@@ -1169,21 +1176,14 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     }
   }
 
-  @media (max-width: 800px) {
-    .directions__nav {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.8rem;
-    }
-  }
-
   @media (max-width: 680px) {
     .hero {
-      padding-top: 2.35rem;
-      padding-bottom: 1.9rem;
+      padding-top: 2.25rem;
+      padding-bottom: 1.7rem;
     }
 
     .hero__grid {
-      gap: 2.5rem;
+      gap: 2rem;
     }
 
     .hero__eyebrow {
@@ -1196,104 +1196,128 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     }
 
     .hero__title {
-      margin-top: 1.15rem;
+      margin-top: 1.05rem;
       font-size: clamp(3.05rem, 13.7vw, 4rem);
       line-height: 1.27;
     }
 
     .hero__quote {
-      margin-top: 1.5rem;
+      margin-top: 1.4rem;
       font-size: clamp(1.06rem, 4.7vw, 1.24rem);
       line-height: 2;
       letter-spacing: 0.06em;
     }
 
+    .research-note {
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding: 0.78rem 0.78rem 0.8rem 1.03rem;
+      border-radius: 0.9rem;
+    }
+
+    .research-note::before {
+      top: 0.74rem;
+      bottom: 0.74rem;
+    }
+
+    .research-note__label {
+      font-size: 0.72rem;
+      letter-spacing: 0.095em;
+    }
+
+    .research-note__label em {
+      font-size: 0.525rem;
+      letter-spacing: 0.095em;
+    }
+
+    .research-note__topic strong {
+      font-size: clamp(1.34rem, 5.8vw, 1.5rem);
+    }
+
+    .research-note__topic em {
+      font-size: clamp(0.92rem, 3.9vw, 1.02rem);
+    }
+
+    .research-note__field {
+      font-size: 0.735rem;
+      letter-spacing: 0.045em;
+    }
+
+    .research-note__figure {
+      width: 4.15rem;
+      height: 4.15rem;
+    }
+
     .hero__actions {
-      margin-top: 1.8rem;
+      margin-top: 1.6rem;
       gap: 0.7rem 1.1rem;
     }
 
     .hero__stage {
-      min-height: 26.75rem;
+      width: min(100%, 25.5rem);
+      padding: 0.75rem 0;
     }
 
     .hero__panel {
-      inset: 0.5rem 0 0.35rem 0.3rem;
+      inset: 0.35rem 0 0.3rem 0.3rem;
       border-radius: 2.1rem 2.1rem 2.1rem 6.2rem;
     }
 
     .hero__ring {
-      top: 1.55rem;
-      right: 2.85rem;
+      top: 1.35rem;
+      right: 2.7rem;
     }
 
     .hero__spark {
-      top: 1.6rem;
-      right: 1.25rem;
+      top: 1.45rem;
+      right: 1.1rem;
     }
 
-    .focus-stack {
-      width: 82%;
+    .hero__menu {
+      width: min(88%, 24rem);
+      padding: 0.86rem;
+      border-radius: 1.05rem;
     }
 
-    .focus-card {
-      padding: 1.5rem 1.4rem 1.22rem 1.55rem;
+    .library-button {
+      gap: 0.72rem;
+      padding: 0.9rem 0.85rem 0.9rem 0.9rem;
     }
 
-    .focus-card__main {
-      gap: 0.4rem;
-      margin-top: 1.2rem;
+    .library-button__icon {
+      width: 2.88rem;
+      height: 2.88rem;
     }
 
-    .focus-card__kicker {
-      font-size: 0.755rem;
-      letter-spacing: 0.12em;
+    .library-button__copy strong {
+      font-size: 1.48rem;
     }
 
-    .focus-card__title {
-      margin-top: 0.25rem;
-      font-size: clamp(1.9rem, 7.8vw, 2.22rem);
-      letter-spacing: 0.065em;
+    .library-button__arrow {
+      width: 2.05rem;
+      height: 2.05rem;
     }
 
-    .focus-card__en {
-      font-size: clamp(0.98rem, 4vw, 1.1rem);
+    .cover-directions {
+      margin-top: 0.76rem;
     }
 
-    .focus-card__figure {
-      width: 5.8rem;
-      height: 5.8rem;
-      margin-right: -0.1rem;
+    .cover-direction {
+      gap: 0.58rem;
+      padding: 0.43rem 0.5rem;
     }
 
-    .focus-card__footer {
-      margin-top: 1.08rem;
-      padding-top: 0.92rem;
-    }
-
-    .focus-card__field {
-      gap: 0.5rem;
-    }
-
-    .focus-card__field-mark {
+    .cover-direction__icon {
       width: 1.95rem;
       height: 1.95rem;
     }
 
-    .focus-card__field-copy strong {
-      font-size: 0.98rem;
-      letter-spacing: 0.06em;
+    .cover-direction__name {
+      font-size: 0.955rem;
     }
 
-    .focus-card__field-copy small {
-      font-size: 0.515rem;
-      letter-spacing: 0.045em;
-    }
-
-    .focus-card__stamp {
-      width: 2.8rem;
-      height: 2.8rem;
-      font-size: 0.94rem;
+    .cover-direction__en {
+      font-size: 0.765rem;
     }
 
     .section-head {
@@ -1306,9 +1330,8 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
       font-size: clamp(1.95rem, 7.8vw, 2.5rem);
     }
 
-    .directions {
-      margin-top: 3.85rem;
-      padding: 2.25rem 0 2.4rem;
+    .recent {
+      padding-top: 1.9rem;
     }
   }
 
@@ -1316,7 +1339,7 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     .recent__grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.15rem;
-      margin-top: 1.85rem;
+      margin-top: 1.75rem;
     }
 
     .recent__item:last-child:nth-child(odd) {
@@ -1324,48 +1347,34 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
     }
   }
 
-  @media (max-width: 520px) {
-    .directions__nav {
-      gap: 0.65rem;
-      margin-top: 1.25rem;
+  @media (max-width: 380px) {
+    .research-note__figure {
+      width: 3.8rem;
+      height: 3.8rem;
     }
 
-    .direction {
-      gap: 0.55rem;
-      padding: 0.76rem 0.72rem;
-    }
-
-    .direction__icon {
-      width: 2.2rem;
-      height: 2.2rem;
-    }
-
-    .direction__name {
-      font-size: 1rem;
-      letter-spacing: 0.055em;
-    }
-
-    .direction__arrow {
+    .research-note__label em {
       display: none;
+    }
+
+    .library-button__icon {
+      width: 2.6rem;
+      height: 2.6rem;
+    }
+
+    .library-button__arrow {
+      width: 1.9rem;
+      height: 1.9rem;
     }
   }
 
-  @media (max-width: 380px) {
-    .focus-card__figure {
-      width: 5.2rem;
-      height: 5.2rem;
+  @media (max-width: 340px) {
+    .research-note {
+      width: 100%;
     }
 
-    .focus-card__title {
-      font-size: 1.84rem;
-    }
-
-    .focus-card__en {
-      font-size: 0.95rem;
-    }
-
-    .focus-card__field-copy small {
-      letter-spacing: 0.02em;
+    .research-note__figure {
+      display: none;
     }
   }
 </style>

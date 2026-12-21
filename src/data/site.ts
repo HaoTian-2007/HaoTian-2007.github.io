@@ -74,13 +74,28 @@ export const CATEGORIES: Category[] = [
 
 export const NAV_ITEMS = [
   { label: '首页', href: '/' },
+  { label: '笔记库', href: '/notes/' },
   { label: '日志', href: '/logs/' },
   { label: '归档', href: '/archive/' },
   { label: '关于', href: '/about/' },
 ];
 
 /**
- * 首页右侧的科研方向卡片。方向变化时，改这里即可。
+ * 课程笔记库。
+ * 在任意一篇公开日志的开头加上 course: "课程名"，它就会自动归入对应课程。
+ * courses 里可以预先放还没有笔记的课程；未列出的新课程会自动出现并分配颜色。
+ */
+export const COURSE_LIBRARY = {
+  eyebrow: 'Course notes',
+  title: '笔记库',
+  description: '按课程收好的学习笔记。',
+  courses: [
+    { name: 'Games202', subtitle: '课程学习笔记', tone: 'teal' as Tone },
+  ],
+};
+
+/**
+ * 封面左侧的研究方向名片。方向变化时，改这里即可。
  */
 export const RESEARCH = {
   eyebrow: 'Research focus',

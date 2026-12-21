@@ -11,6 +11,8 @@ const logs = defineCollection({
     date: z.string().regex(datePattern, '日期格式应为 YYYY-MM-DD，例如 2026-12-20'),
     updated: z.string().regex(datePattern, '更新日期格式应为 YYYY-MM-DD').optional(),
     category: z.string().default('思考复盘'),
+    // 可选：填写课程名后，这篇学习笔记会自动收进「笔记库」的对应课程。
+    course: z.string().trim().max(60, '课程名请控制在 60 字以内').optional(),
     tags: z.array(z.string()).max(8, '标签最多写 8 个').default([]),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),

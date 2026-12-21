@@ -3,6 +3,7 @@ import Icon from '../../components/Icon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../data/site';
 import { formatDate, getCategory, getPublishedLogs, readingTime, type LogEntry } from '../../lib/content';
+import { courseAnchor } from '../../lib/courses';
 import { logUrl, tagUrl, withBase } from '../../lib/url';
 import { render } from 'astro:content';
 
@@ -26,7 +27,7 @@ interface Props {
 
 const { entry, newer, older } = Astro.props as Props;
 const { Content, headings } = await render(entry);
-const { title, description, date, updated, category, tags, sample } = entry.data;
+const { title, description, date, updated, category, course, tags, sample } = entry.data;
 const meta = getCategory(category);
 // Astro 会为脚注区生成一个隐藏的 h2，不把它放进可见目录。
 const toc = headings.filter(
@@ -68,6 +69,13 @@ const modified = updated ? new Date(`${updated}T00:00:00+08:00`).toISOString() :
             {meta.name}
           </span>
           {sample && <span class="sample-badge">示例日志</span>}
+          {
+            course && (
+              <a class="article-course" href={`${withBase('notes/')}#${courseAnchor(course)}`}>
+                <Icon name="library" size={14} />{course}
+              </a>
+            )
+          }
           <span class="meta-separator" aria-hidden="true"></span>
           <time datetime={date}><Icon name="calendar" size={14} />{formatDate(date, 'long')}</time>
           {
@@ -489,6 +497,46 @@ const modified = updated ? new Date(`${updated}T00:00:00+08:00`).toISOString() :
     height: 0.37rem;
     border-radius: 50%;
     background: var(--tone);
+  }
+
+  .article-course {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.24rem 0.72rem;
+    color: #24695b;
+    background: #dcebe5;
+    border: 1px solid rgb(40 106 93 / 0.28);
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.735rem;
+    font-weight: 500;
+    letter-spacing: 0.055em;
+    line-height: 1.65;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 0.22s ease,
+      background-color 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .article-course:hover {
+    color: #fff9f1;
+    background: #286a5d;
+    border-color: #286a5d;
+  }
+
+  :global([data-theme='dark']) .article-course {
+    color: #76c5b2;
+    background: rgb(118 197 178 / 0.13);
+    border-color: rgb(118 197 178 / 0.34);
+  }
+
+  :global([data-theme='dark']) .article-course:hover {
+    color: #14221b;
+    background: #76c5b2;
+    border-color: #76c5b2;
   }
 
   .meta-separator {
