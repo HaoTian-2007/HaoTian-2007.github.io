@@ -1,0 +1,1468 @@
+---
+import Icon from '../../components/Icon.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COURSE_GALLERIES, type CourseGallery } from '../../data/course-notes';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  return COURSE_GALLERIES.map((gallery, index) => ({
+    params: { course: gallery.slug },
+    props: { gallery, courseIndex: index },
+  }));
+}
+
+interface Props {
+  gallery: CourseGallery;
+  courseIndex: number;
+}
+
+const { gallery, courseIndex } = Astro.props;
+const available = gallery.status === 'available' && gallery.pages.length > 0;
+const basePath = `notes/${gallery.slug}/`;
+const pages = gallery.pages.map((page, index) => ({
+  ...page,
+  src: withBase(`${basePath}${page.file}`),
+  thumbSrc: withBase(`${basePath}${page.thumb}`),
+  number: String(index + 1).padStart(2, '0'),
+}));
+const first = pages[0];
+const total = String(pages.length).padStart(2, '0');
+const notesUrl = withBase('notes/');
+const homeUrl = withBase('/');
+---
+
+<BaseLayout
+  title={`${gallery.name} · 课程笔记`}
+  description={`${gallery.name}：${gallery.description}`}
+>
+  {
+    available && first ? (
+      <article class="gallery-page" data-tone={gallery.tone} data-gallery-reader data-course={gallery.name}>
+        <header class="gallery-hero">
+          <div class="container">
+            <nav class="breadcrumbs" aria-label="面包屑导航">
+              <a href={homeUrl}>首页</a>
+              <span aria-hidden="true">/</span>
+              <a href={notesUrl}>笔记库</a>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{gallery.name}</span>
+            </nav>
+            <div class="gallery-hero__row">
+              <div class="gallery-hero__title-wrap">
+                <p class="kicker"><span>Course {String(courseIndex + 1).padStart(2, '0')}</span><span class="kicker__rule"></span><span>手写笔记图册</span></p>
+                <h1 class="gallery-hero__title">{gallery.name}<span aria-hidden="true">.</span></h1>
+              </div>
+              <div class="gallery-hero__aside">
+                <p>{gallery.description}</p>
+                <p class="gallery-hero__meta"><Icon name="library" size={15} />{total} 页手写笔记 · 高清原图</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="reader" aria-label={`${gallery.name} 笔记阅读器`}>
+          <div class="container reader__layout">
+            <aside class="reader__rail" aria-label="页目录">
+              <div class="reader__rail-head">
+                <span class="reader__rail-title">页目录</span>
+                <span class="reader__rail-count"><b data-current-number>01</b> / {total}</span>
+              </div>
+              <ol class="reader__rail-list">
+                {pages.map((page, index) => (
+                  <li>
+                    <button
+                      type="button"
+                      class:list={['reader__thumb', { 'is-active': index === 0 }]}
+                      data-page-index={index}
+                      data-full-src={page.src}
+                      data-full-width={page.width}
+                      data-full-height={page.height}
+                      data-full-alt={page.alt}
+                      aria-label={`跳到第 ${index + 1} 页`}
+                      aria-current={index === 0 ? 'true' : 'false'}
+                    >
+                      <img
+                        src={page.thumbSrc}
+                        alt=""
+                        width="360"
+                        height={Math.round((page.height / page.width) * 360)}
+                        loading={index < 4 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                      <span class="reader__thumb-num">{page.number}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+
+            <div class="reader__main">
+              <div class="reader__toolbar">
+                <div class="reader__controls">
+                  <button type="button" class="reader__step" data-prev disabled><Icon name="arrow-left" size={16} /><span>上一页</span></button>
+                  <span class="reader__counter" aria-live="polite">第 <b data-counter>01</b> / {total} 页</span>
+                  <button type="button" class="reader__step" data-next><span>下一页</span><Icon name="arrow-right" size={16} /></button>
+                </div>
+                <a class="reader__original" href={first.src} target="_blank" rel="noopener noreferrer"><Icon name="external-link" size={15} /><span>查看原图</span></a>
+              </div>
+
+              <figure class="reader__stage">
+                <button type="button" class="reader__open" data-lightbox-open aria-label="放大查看当前页">
+                  <img
+                    data-main-image
+                    src={first.src}
+                    alt={first.alt}
+                    width={first.width}
+                    height={first.height}
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="reader__caption">
+                  <span data-caption>{first.alt}</span>
+                  <span class="reader__zoom-hint"><Icon name="search" size={14} />点击图片放大</span>
+                </figcaption>
+              </figure>
+
+              <div class="reader__progress" aria-hidden="true"><span data-progress></span></div>
+              <p class="reader__keyhint"><kbd>←</kbd><kbd>→</kbd><span>翻页</span><i aria-hidden="true">·</i><span>点击页面可放大细读</span></p>
+            </div>
+          </div>
+        </section>
+
+        <dialog class="lightbox" data-lightbox aria-label={`${gallery.name} 原图查看`}>
+          <div class="lightbox__bar">
+            <div class="lightbox__title">
+              <span class="lightbox__course">{gallery.name}</span>
+              <span>第 <b data-lightbox-counter>01</b> / {total} 页</span>
+            </div>
+            <div class="lightbox__tools">
+              <button type="button" data-zoom-out aria-label="缩小">−</button>
+              <span class="lightbox__zoom" data-zoom-label>100%</span>
+              <button type="button" data-zoom-in aria-label="放大">＋</button>
+              <a class="lightbox__source" data-lightbox-original href={first.src} target="_blank" rel="noopener noreferrer"><span>原图</span><Icon name="external-link" size={14} /></a>
+              <button type="button" class="lightbox__close" data-lightbox-close aria-label="关闭原图查看"><Icon name="close" size={19} /></button>
+            </div>
+          </div>
+          <div class="lightbox__canvas" data-lightbox-canvas>
+            <img data-lightbox-image src={first.src} alt={first.alt} width={first.width} height={first.height} />
+          </div>
+          <div class="lightbox__foot">
+            <button type="button" data-lightbox-prev><Icon name="arrow-left" size={16} /><span>上一页</span></button>
+            <span class="lightbox__tip">按 Esc 关闭 · ← → 翻页</span>
+            <button type="button" data-lightbox-next><span>下一页</span><Icon name="arrow-right" size={16} /></button>
+          </div>
+        </dialog>
+      </article>
+    ) : (
+      <article class="upcoming-page" data-tone={gallery.tone}>
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="面包屑导航">
+            <a href={homeUrl}>首页</a>
+            <span aria-hidden="true">/</span>
+            <a href={notesUrl}>笔记库</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{gallery.name}</span>
+          </nav>
+          <section class="upcoming-card" aria-labelledby="upcoming-title">
+            <p class="kicker"><span>Course {String(courseIndex + 1).padStart(2, '0')}</span><span class="kicker__rule"></span><span>即将更新</span></p>
+            <div class="upcoming-visual" aria-hidden="true">
+              <span class="upcoming-visual__ring"></span>
+              <span class="upcoming-visual__ring upcoming-visual__ring--inner"></span>
+              <span class="upcoming-visual__book"><Icon name="library" size={45} /></span>
+              <span class="upcoming-visual__star"><Icon name="spark" size={22} /></span>
+            </div>
+            <h1 id="upcoming-title" class="upcoming-title">{gallery.name}<span aria-hidden="true">.</span></h1>
+            <p class="upcoming-sub">{gallery.subtitle}</p>
+            <p class="upcoming-desc">{gallery.description}</p>
+            <p class="upcoming-state"><i aria-hidden="true"></i><span>位置已预留</span><i aria-hidden="true">·</i><span>即将更新</span></p>
+            <div class="upcoming-actions">
+              <a class="btn btn--primary" href={notesUrl}><Icon name="arrow-left" size={17} /><span>返回笔记库</span></a>
+              <a class="btn btn--text" href={withBase('logs/')}><span class="btn__label">先读读日志</span><Icon name="arrow-right" size={17} /></a>
+            </div>
+          </section>
+        </div>
+      </article>
+    )
+  }
+</BaseLayout>
+
+<script>
+  const reader = document.querySelector<HTMLElement>('[data-gallery-reader]');
+  if (reader) {
+    const mainImage = reader.querySelector<HTMLImageElement>('[data-main-image]')!;
+    const caption = reader.querySelector<HTMLElement>('[data-caption]')!;
+    const counter = reader.querySelector<HTMLElement>('[data-counter]')!;
+    const currentNumber = reader.querySelector<HTMLElement>('[data-current-number]')!;
+    const progress = reader.querySelector<HTMLElement>('[data-progress]')!;
+    const prevButtons = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-prev]'));
+    const nextButtons = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-next]'));
+    const thumbs = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-page-index]'));
+    const railList = reader.querySelector<HTMLElement>('.reader__rail-list')!;
+    const originalLink = reader.querySelector<HTMLAnchorElement>('.reader__original')!;
+    const openButton = reader.querySelector<HTMLButtonElement>('[data-lightbox-open]')!;
+    const lightbox = reader.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const lightboxImage = reader.querySelector<HTMLImageElement>('[data-lightbox-image]')!;
+    const lightboxCanvas = reader.querySelector<HTMLElement>('[data-lightbox-canvas]')!;
+    const lightboxCounter = reader.querySelector<HTMLElement>('[data-lightbox-counter]')!;
+    const lightboxOriginal = reader.querySelector<HTMLAnchorElement>('[data-lightbox-original]')!;
+    const lightboxPrev = reader.querySelector<HTMLButtonElement>('[data-lightbox-prev]')!;
+    const lightboxNext = reader.querySelector<HTMLButtonElement>('[data-lightbox-next]')!;
+    const zoomLabel = reader.querySelector<HTMLElement>('[data-zoom-label]')!;
+    const lightboxClose = reader.querySelector<HTMLButtonElement>('[data-lightbox-close]')!;
+    const courseName = reader.dataset.course ?? '';
+
+    type PageInfo = { src: string; alt: string; width: number; height: number; number: string; label: string };
+    const pages: PageInfo[] = thumbs.map((thumb, index) => {
+      const number = String(index + 1).padStart(2, '0');
+      return {
+        src: thumb.dataset.fullSrc ?? '',
+        alt: thumb.dataset.fullAlt ?? `${courseName} 手写笔记第 ${index + 1} 页`,
+        width: Number(thumb.dataset.fullWidth ?? 1080),
+        height: Number(thumb.dataset.fullHeight ?? 1500),
+        number,
+        label: thumb.getAttribute('aria-label') ?? '',
+      };
+    });
+    let current = 0;
+    let zoom = 1;
+    const step = 0.25;
+
+    const updateLightboxImage = () => {
+      const page = pages[current];
+      lightboxImage.src = page.src;
+      lightboxImage.alt = page.alt;
+      lightboxCounter.textContent = page.number;
+      lightboxOriginal.href = page.src;
+      lightboxCanvas.scrollTop = 0;
+      lightboxCanvas.scrollLeft = 0;
+    };
+
+    const setZoom = (next: number) => {
+      zoom = Math.min(2.5, Math.max(0.6, next));
+      const baseWidth = Math.min(window.innerWidth * 0.86, 54 * 16);
+      lightboxImage.style.width = `${Math.round(baseWidth * zoom)}px`;
+      zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    };
+
+    const preload = (index: number) => {
+      const page = pages[index];
+      if (!page) return;
+      const image = new Image();
+      image.src = page.src;
+    };
+
+    const showPage = (index: number, updateHash = true) => {
+      const bounded = Math.min(pages.length - 1, Math.max(0, index));
+      current = bounded;
+      const page = pages[bounded];
+      mainImage.src = page.src;
+      mainImage.alt = page.alt;
+      mainImage.width = page.width;
+      mainImage.height = page.height;
+      caption.textContent = page.alt;
+      counter.textContent = page.number;
+      currentNumber.textContent = page.number;
+      progress.style.width = `${((bounded + 1) / pages.length) * 100}%`;
+      originalLink.href = page.src;
+      prevButtons.forEach((button) => (button.disabled = bounded === 0));
+      nextButtons.forEach((button) => (button.disabled = bounded === pages.length - 1));
+      thumbs.forEach((thumb, thumbIndex) => {
+        const active = thumbIndex === bounded;
+        thumb.classList.toggle('is-active', active);
+        thumb.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+      // 只滚动缩略图轨道，不带动整个阅读页面跳动。
+      const thumbRect = thumbs[bounded].getBoundingClientRect();
+      const railRect = railList.getBoundingClientRect();
+      if (railList.scrollWidth > railList.clientWidth + 2) {
+        railList.scrollBy({ left: thumbRect.left - railRect.left - (railRect.width - thumbRect.width) / 2, behavior: 'smooth' });
+      } else {
+        railList.scrollBy({ top: thumbRect.top - railRect.top - (railRect.height - thumbRect.height) / 2, behavior: 'smooth' });
+      }
+      lightboxPrev.disabled = bounded === 0;
+      lightboxNext.disabled = bounded === pages.length - 1;
+      if (updateHash) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#page-${page.number}`);
+      }
+      preload(bounded + 1);
+      preload(bounded - 1);
+      if (lightbox.open) updateLightboxImage();
+    };
+
+    thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => showPage(index)));
+    prevButtons.forEach((button) => button.addEventListener('click', () => showPage(current - 1)));
+    nextButtons.forEach((button) => button.addEventListener('click', () => showPage(current + 1)));
+    lightboxPrev.addEventListener('click', () => showPage(current - 1));
+    lightboxNext.addEventListener('click', () => showPage(current + 1));
+
+    openButton.addEventListener('click', () => {
+      setZoom(1);
+      updateLightboxImage();
+      lightbox.showModal();
+    });
+    lightboxClose.addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+    reader.querySelector('[data-zoom-in]')?.addEventListener('click', () => setZoom(zoom + step));
+    reader.querySelector('[data-zoom-out]')?.addEventListener('click', () => setZoom(zoom - step));
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showPage(current - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showPage(current + 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        showPage(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        showPage(pages.length - 1);
+      } else if (lightbox.open && (event.key === '+' || event.key === '=')) {
+        event.preventDefault();
+        setZoom(zoom + step);
+      } else if (lightbox.open && event.key === '-') {
+        event.preventDefault();
+        setZoom(zoom - step);
+      }
+    });
+
+    const hashMatch = window.location.hash.match(/^#page-(\d{2})$/);
+    const initial = hashMatch ? Number(hashMatch[1]) - 1 : 0;
+    showPage(Number.isFinite(initial) ? initial : 0, false);
+
+    // 页面空闲时悄悄预取剩余原图，翻页更顺滑。
+    window.setTimeout(() => pages.forEach((_, index) => preload(index)), 900);
+  }
+</script>
+
+<style>
+  .gallery-page,
+  .upcoming-page {
+    --gallery: #a9462e;
+    --gallery-deep: #8a3521;
+    --gallery-soft: #f2ddd2;
+    --gallery-line: rgb(169 70 46 / 0.28);
+  }
+
+  .gallery-page[data-tone='ochre'],
+  .upcoming-page[data-tone='ochre'] {
+    --gallery: #8a621c;
+    --gallery-deep: #6f4d12;
+    --gallery-soft: #f1e6c8;
+    --gallery-line: rgb(138 98 28 / 0.3);
+  }
+
+  .gallery-page[data-tone='teal'],
+  .upcoming-page[data-tone='teal'] {
+    --gallery: #286a5d;
+    --gallery-deep: #1e5449;
+    --gallery-soft: #dcebe5;
+    --gallery-line: rgb(40 106 93 / 0.28);
+  }
+
+  .gallery-page[data-tone='plum'],
+  .upcoming-page[data-tone='plum'] {
+    --gallery: #6b517c;
+    --gallery-deep: #543c63;
+    --gallery-soft: #ece1ef;
+    --gallery-line: rgb(107 81 124 / 0.28);
+  }
+
+  :global([data-theme='dark']) .gallery-page,
+  :global([data-theme='dark']) .upcoming-page {
+    --gallery: #e69b7e;
+    --gallery-deep: #f0a98f;
+    --gallery-soft: rgb(230 155 126 / 0.12);
+    --gallery-line: rgb(230 155 126 / 0.34);
+  }
+
+  :global([data-theme='dark']) .gallery-page[data-tone='ochre'],
+  :global([data-theme='dark']) .upcoming-page[data-tone='ochre'] {
+    --gallery: #dfba70;
+    --gallery-deep: #e9ca8b;
+    --gallery-soft: rgb(223 186 112 / 0.12);
+    --gallery-line: rgb(223 186 112 / 0.34);
+  }
+
+  :global([data-theme='dark']) .gallery-page[data-tone='teal'],
+  :global([data-theme='dark']) .upcoming-page[data-tone='teal'] {
+    --gallery: #76c5b2;
+    --gallery-deep: #8bd3c0;
+    --gallery-soft: rgb(118 197 178 / 0.12);
+    --gallery-line: rgb(118 197 178 / 0.34);
+  }
+
+  :global([data-theme='dark']) .gallery-page[data-tone='plum'],
+  :global([data-theme='dark']) .upcoming-page[data-tone='plum'] {
+    --gallery: #c8aae0;
+    --gallery-deep: #d8c1eb;
+    --gallery-soft: rgb(200 170 224 / 0.12);
+    --gallery-line: rgb(200 170 224 / 0.34);
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.54rem;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 450;
+    letter-spacing: 0.055em;
+    line-height: 1.7;
+  }
+
+  .breadcrumbs a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 0.22s ease;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--gallery-deep);
+  }
+
+  .breadcrumbs > span[aria-hidden='true'] {
+    opacity: 0.48;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+  }
+
+  .breadcrumbs > span[aria-current='page'] {
+    color: var(--gallery-deep);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    color: var(--gallery-deep);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 550;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .kicker__rule {
+    width: 1.7rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.58;
+  }
+
+  /* ---------- Gallery hero ---------- */
+
+  .gallery-hero {
+    padding: clamp(1.85rem, 3.6vw, 2.8rem) 0 clamp(1.75rem, 3.2vw, 2.6rem);
+  }
+
+  .gallery-hero__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem 5rem;
+    margin-top: 1.4rem;
+  }
+
+  .gallery-hero__title {
+    margin-top: 0.55rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(3.1rem, 6vw, 4.95rem);
+    font-weight: 680;
+    line-height: 1.12;
+    letter-spacing: 0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .gallery-hero__title span {
+    color: var(--gallery);
+    font-family: var(--font-display);
+  }
+
+  .gallery-hero__aside {
+    max-width: 28rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .gallery-hero__aside > p:first-child {
+    color: var(--ink-soft);
+    font-size: 0.955rem;
+    line-height: 2.03;
+    letter-spacing: 0.025em;
+  }
+
+  .gallery-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.44rem;
+    margin-top: 0.82rem;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.735rem;
+    font-weight: 450;
+    letter-spacing: 0.055em;
+    line-height: 1.8;
+  }
+
+  .gallery-hero__meta svg {
+    color: var(--gallery);
+  }
+
+  /* ---------- Reader layout ---------- */
+
+  .reader {
+    padding-bottom: 0.5rem;
+  }
+
+  .reader__layout {
+    display: grid;
+    grid-template-columns: 11.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 2.1vw, 1.75rem);
+  }
+
+  .reader__rail {
+    position: sticky;
+    top: calc(var(--header-height) + 1.25rem);
+    padding: 0.85rem 0.8rem 0.78rem;
+    background: color-mix(in srgb, var(--paper-raised) 78%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .reader__rail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.1rem 0.3rem 0.66rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .reader__rail-title {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+  }
+
+  .reader__rail-count {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.615rem;
+    letter-spacing: 0.035em;
+    line-height: 1.6;
+  }
+
+  .reader__rail-count b {
+    color: var(--gallery-deep);
+    font-weight: 600;
+  }
+
+  .reader__rail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    max-height: calc(100vh - var(--header-height) - 7.25rem);
+    margin-top: 0.68rem;
+    padding: 0.12rem 0.24rem 0.2rem 0.1rem;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .reader__thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0.22rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    cursor: pointer;
+    transition:
+      background-color 0.24s ease,
+      border-color 0.24s ease,
+      box-shadow 0.3s ease,
+      transform 0.35s var(--ease-out);
+  }
+
+  .reader__thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fffdf8;
+    border-radius: 0.27rem;
+    box-shadow: 0 5px 11px -7px rgb(58 49 34 / 0.42);
+    opacity: 0.7;
+    transition: opacity 0.24s ease;
+  }
+
+  .reader__thumb:hover img {
+    opacity: 1;
+  }
+
+  .reader__thumb:hover {
+    background: var(--paper-soft);
+    transform: translateY(-1px);
+  }
+
+  .reader__thumb.is-active {
+    background: var(--paper-raised);
+    border-color: var(--gallery-line);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gallery) 12%, transparent);
+  }
+
+  .reader__thumb.is-active img {
+    opacity: 1;
+  }
+
+  .reader__thumb-num {
+    position: absolute;
+    right: 0.48rem;
+    bottom: 0.46rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.48rem;
+    height: 1.3rem;
+    padding: 0 0.28rem;
+    color: #fff9ed;
+    background: color-mix(in srgb, #253b32 88%, transparent);
+    border-radius: 0.34rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.035em;
+    line-height: 1;
+    box-shadow: 0 3px 7px -4px rgb(0 0 0 / 0.48);
+  }
+
+  .reader__thumb.is-active .reader__thumb-num {
+    background: var(--gallery);
+  }
+
+  .reader__main {
+    min-width: 0;
+  }
+
+  .reader__toolbar {
+    position: sticky;
+    top: calc(var(--header-height) + 0.72rem);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.9rem;
+    padding: 0.52rem 0.58rem 0.52rem 0.62rem;
+    background: color-mix(in srgb, var(--paper-raised) 88%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 0.92rem;
+    box-shadow: 0 15px 28px -24px rgb(44 37 24 / 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.18);
+    backdrop-filter: blur(16px) saturate(1.18);
+  }
+
+  .reader__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-width: 0;
+  }
+
+  .reader__step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.78rem;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    line-height: 1.65;
+    white-space: nowrap;
+    transition:
+      color 0.22s ease,
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      transform 0.3s var(--ease-out);
+  }
+
+  .reader__step:hover:not(:disabled) {
+    color: var(--gallery-deep);
+    background: var(--gallery-soft);
+    border-color: var(--gallery-line);
+  }
+
+  .reader__step:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .reader__counter {
+    padding: 0 0.42rem;
+    color: var(--ink-soft);
+    font-family: var(--font-serif);
+    font-size: 0.81rem;
+    font-weight: 450;
+    letter-spacing: 0.04em;
+    line-height: 1.7;
+    white-space: nowrap;
+  }
+
+  .reader__counter b {
+    color: var(--gallery-deep);
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 600;
+  }
+
+  .reader__original {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.4rem 0.76rem;
+    color: var(--ink-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.055em;
+    line-height: 1.65;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 0.22s ease,
+      background-color 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .reader__original:hover {
+    color: var(--gallery-deep);
+    background: var(--gallery-soft);
+    border-color: var(--gallery-line);
+  }
+
+  .reader__stage {
+    margin: 0;
+    padding: clamp(0.62rem, 1.55vw, 1.15rem) clamp(0.62rem, 1.55vw, 1.15rem) 0.78rem;
+    overflow: hidden;
+    border-radius: 1.15rem;
+    background:
+      radial-gradient(circle at 88% 8%, rgb(224 135 94 / 0.26), transparent 28%),
+      radial-gradient(circle at 6% 94%, rgb(95 154 135 / 0.24), transparent 34%),
+      linear-gradient(148deg, #203e34 0%, #172d25 57%, #12231c 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.075),
+      0 26px 46px -34px rgb(15 32 25 / 0.65);
+  }
+
+  .reader__open {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: zoom-in;
+  }
+
+  .reader__open img {
+    display: block;
+    width: min(100%, 47rem);
+    height: auto;
+    background: #fff;
+    border-radius: 0.24rem;
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.15),
+      0 26px 42px -22px rgb(0 0 0 / 0.58);
+  }
+
+  .reader__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding: 0.82rem 0.22rem 0.08rem;
+    color: #d9d6c5;
+    font-family: var(--font-serif);
+    font-size: 0.775rem;
+    font-weight: 400;
+    letter-spacing: 0.055em;
+    line-height: 1.75;
+  }
+
+  .reader__zoom-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    color: #b3c7ba;
+    font-size: 0.72rem;
+    letter-spacing: 0.035em;
+  }
+
+  .reader__progress {
+    height: 3px;
+    margin: 1rem 0.15rem 0;
+    overflow: hidden;
+    background: var(--line);
+    border-radius: 99px;
+  }
+
+  .reader__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gallery), var(--gallery-deep));
+    border-radius: inherit;
+    transition: width 0.35s var(--ease-out);
+  }
+
+  .reader__keyhint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: 0.85rem;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+  }
+
+  .reader__keyhint kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.55rem;
+    height: 1.42rem;
+    padding: 0 0.3rem;
+    color: var(--ink-soft);
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.32rem;
+    box-shadow: 0 1px 0 var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1;
+  }
+
+  .reader__keyhint i {
+    margin: 0 0.2rem;
+    font-style: normal;
+    opacity: 0.55;
+  }
+
+  /* ---------- Lightbox ---------- */
+
+  .lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: #f7efdf;
+    background: rgb(12 21 18 / 0.965);
+    border: 0;
+    overflow: hidden;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    animation: lightbox-in 0.26s ease both;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(8 15 12 / 0.78);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  .lightbox__bar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.68rem 1rem;
+    padding: 0.78rem clamp(0.9rem, 2.4vw, 1.8rem);
+    background: rgb(20 35 29 / 0.9);
+    border-bottom: 1px solid rgb(247 239 223 / 0.11);
+  }
+
+  .lightbox__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    color: #cfd7cb;
+    font-family: var(--font-serif);
+    font-size: 0.815rem;
+    letter-spacing: 0.055em;
+    line-height: 1.7;
+  }
+
+  .lightbox__course {
+    color: #f6d8bd;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.055em;
+  }
+
+  .lightbox__title b {
+    color: #fff4dd;
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 550;
+  }
+
+  .lightbox__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  .lightbox__tools button,
+  .lightbox__source {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.15rem;
+    height: 2.15rem;
+    padding: 0 0.56rem;
+    color: #f1e7d4;
+    background: rgb(255 255 255 / 0.055);
+    border: 1px solid rgb(247 239 223 / 0.17);
+    border-radius: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .lightbox__tools button:hover,
+  .lightbox__source:hover {
+    color: #fff7e8;
+    background: rgb(255 255 255 / 0.12);
+    border-color: rgb(247 239 223 / 0.32);
+  }
+
+  .lightbox__source {
+    display: inline-flex;
+    gap: 0.34rem;
+    margin-left: 0.25rem;
+    font-family: var(--font-serif);
+    font-size: 0.77rem;
+    letter-spacing: 0.05em;
+  }
+
+  .lightbox__zoom {
+    min-width: 3.1rem;
+    color: #cfd7cb;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.025em;
+    text-align: center;
+  }
+
+  .lightbox__close {
+    margin-left: 0.3rem;
+    color: #fff4dd !important;
+  }
+
+  .lightbox__canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: clamp(0.85rem, 2.2vw, 1.65rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background:
+      radial-gradient(circle at 50% 32%, rgb(57 92 77 / 0.26), transparent 52%),
+      #0c1612;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(247 239 223 / 0.3) transparent;
+  }
+
+  .lightbox__canvas img {
+    display: block;
+    width: min(86vw, 54rem);
+    max-width: none;
+    height: auto;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 0.25rem;
+    box-shadow: 0 28px 54px -22px rgb(0 0 0 / 0.8);
+    transition: width 0.28s var(--ease-out);
+  }
+
+  .lightbox__foot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.64rem clamp(0.9rem, 2.4vw, 1.8rem);
+    background: rgb(20 35 29 / 0.92);
+    border-top: 1px solid rgb(247 239 223 / 0.11);
+  }
+
+  .lightbox__foot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.38rem 0.72rem;
+    color: #f1e7d4;
+    background: rgb(255 255 255 / 0.055);
+    border: 1px solid rgb(247 239 223 / 0.17);
+    border-radius: 0.56rem;
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    line-height: 1.65;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .lightbox__foot button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .lightbox__foot button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+
+  .lightbox__tip {
+    color: #a8b6aa;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.045em;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Upcoming course placeholder ---------- */
+
+  .upcoming-page {
+    padding: 1.85rem 0 clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .upcoming-card {
+    position: relative;
+    max-width: 46rem;
+    margin: clamp(1.8rem, 4.5vw, 3.5rem) auto 0;
+    padding: clamp(2.3rem, 5vw, 4rem) clamp(1.3rem, 5vw, 4rem) clamp(2.2rem, 4.5vw, 3.5rem);
+    overflow: hidden;
+    text-align: center;
+    background:
+      radial-gradient(circle at 84% 7%, color-mix(in srgb, var(--gallery-soft) 86%, transparent), transparent 33%),
+      linear-gradient(125deg, rgb(255 255 255 / 0.28), transparent 42%),
+      var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 1.4rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .upcoming-card::before {
+    content: '';
+    position: absolute;
+    bottom: -8rem;
+    left: -6rem;
+    width: 20rem;
+    height: 20rem;
+    border: 1px solid var(--gallery-line);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2.3rem color-mix(in srgb, var(--gallery) 4%, transparent),
+      0 0 0 2.32rem color-mix(in srgb, var(--gallery) 8%, transparent),
+      0 0 0 5rem color-mix(in srgb, var(--gallery) 3%, transparent);
+    pointer-events: none;
+  }
+
+  .upcoming-card .kicker {
+    position: relative;
+    z-index: 1;
+    justify-content: center;
+  }
+
+  .upcoming-visual {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 9.5rem;
+    height: 9.5rem;
+    margin: 1.65rem auto 0;
+  }
+
+  .upcoming-visual__ring {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--gallery-line);
+    border-radius: 50%;
+  }
+
+  .upcoming-visual__ring--inner {
+    inset: 0.86rem;
+    border-style: dashed;
+    opacity: 0.72;
+  }
+
+  .upcoming-visual__book {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 5.35rem;
+    height: 5.35rem;
+    color: var(--gallery-deep);
+    background: var(--gallery-soft);
+    border: 1px solid var(--gallery-line);
+    border-radius: 1.25rem 1.25rem 1.25rem 0.34rem;
+    box-shadow: 0 16px 24px -18px color-mix(in srgb, var(--gallery-deep) 70%, transparent);
+    transform: rotate(-5deg);
+  }
+
+  .upcoming-visual__star {
+    position: absolute;
+    top: 0.68rem;
+    right: 0.62rem;
+    z-index: 2;
+    color: var(--gallery);
+    animation: star-soft 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes star-soft {
+    from {
+      transform: translateY(0) rotate(0deg);
+      opacity: 0.72;
+    }
+    to {
+      transform: translateY(-0.25rem) rotate(12deg);
+      opacity: 1;
+    }
+  }
+
+  .upcoming-title {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.3rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 6vw, 4.1rem);
+    font-weight: 560;
+    line-height: 1.18;
+    letter-spacing: 0.02em;
+  }
+
+  .upcoming-title span {
+    color: var(--gallery);
+    font-family: var(--font-display);
+  }
+
+  .upcoming-sub {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.65rem;
+    color: var(--gallery-deep);
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    line-height: 1.8;
+  }
+
+  .upcoming-desc {
+    position: relative;
+    z-index: 1;
+    max-width: 26rem;
+    margin: 1.1rem auto 0;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 2.02;
+    letter-spacing: 0.025em;
+  }
+
+  .upcoming-state {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1.55rem;
+    padding: 0.46rem 1.05rem;
+    color: var(--gallery-deep);
+    background: var(--gallery-soft);
+    border: 1px solid var(--gallery-line);
+    border-radius: 999px;
+    font-family: var(--font-serif);
+    font-size: 0.81rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    line-height: 1.7;
+  }
+
+  .upcoming-state i:first-child {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--gallery);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gallery) 15%, transparent);
+    animation: pulse-dot 2.4s ease-in-out infinite;
+  }
+
+  .upcoming-state i:last-of-type {
+    font-style: normal;
+    opacity: 0.55;
+  }
+
+  @keyframes pulse-dot {
+    50% {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--gallery) 7%, transparent);
+    }
+  }
+
+  .upcoming-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 960px) {
+    .reader__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+
+    .reader__rail {
+      position: static;
+      padding: 0.6rem 0.7rem 0.62rem;
+      border-radius: 0.9rem;
+    }
+
+    .reader__rail-head {
+      padding: 0.05rem 0.25rem 0.44rem;
+      border-bottom: 0;
+    }
+
+    .reader__rail-list {
+      flex-direction: row;
+      gap: 0.48rem;
+      max-height: none;
+      margin-top: 0;
+      padding: 0.18rem 0.15rem 0.42rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .reader__rail-list li {
+      flex: 0 0 auto;
+      width: 4.85rem;
+    }
+
+    .reader__thumb {
+      width: 100%;
+    }
+
+    .reader__toolbar {
+      top: calc(var(--header-height) + 0.45rem);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .gallery-hero__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.05rem;
+    }
+
+    .gallery-hero__aside {
+      max-width: 34rem;
+      padding-bottom: 0;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .gallery-hero {
+      padding-top: 1.35rem;
+      padding-bottom: 1.35rem;
+    }
+
+    .gallery-hero__row {
+      margin-top: 1.1rem;
+    }
+
+    .gallery-hero__title {
+      font-size: clamp(2.85rem, 13.5vw, 3.75rem);
+    }
+
+    .gallery-hero__aside > p:first-child {
+      font-size: 0.915rem;
+      line-height: 1.98;
+    }
+
+    .reader__layout {
+      gap: 0.7rem;
+    }
+
+    .reader__rail {
+      margin-inline: -0.12rem;
+      padding: 0.52rem 0.55rem 0.48rem;
+    }
+
+    .reader__rail-head {
+      padding-bottom: 0.34rem;
+    }
+
+    .reader__rail-list li {
+      width: 4.05rem;
+    }
+
+    .reader__toolbar {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.45rem 0.55rem;
+      padding: 0.46rem 0.48rem;
+      border-radius: 0.8rem;
+    }
+
+    .reader__controls {
+      flex: 1 1 auto;
+      justify-content: space-between;
+      gap: 0.25rem;
+    }
+
+    .reader__step {
+      padding: 0.36rem 0.55rem;
+      font-size: 0.755rem;
+    }
+
+    .reader__counter {
+      padding: 0 0.18rem;
+      font-size: 0.76rem;
+    }
+
+    .reader__original {
+      padding: 0.35rem 0.56rem;
+      font-size: 0.75rem;
+    }
+
+    .reader__stage {
+      border-radius: 0.95rem;
+    }
+
+    .reader__caption {
+      padding-top: 0.7rem;
+      font-size: 0.74rem;
+    }
+
+    .reader__zoom-hint {
+      font-size: 0.69rem;
+    }
+
+    .reader__keyhint {
+      font-size: 0.695rem;
+    }
+
+    .lightbox__bar {
+      padding: 0.62rem 0.72rem;
+    }
+
+    .lightbox__title {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .lightbox__tools {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .lightbox__source {
+      margin-left: auto;
+    }
+
+    .lightbox__canvas {
+      padding: 0.68rem;
+    }
+
+    .lightbox__tip {
+      display: none;
+    }
+
+    .upcoming-card {
+      border-radius: 1.1rem;
+    }
+
+    .upcoming-visual {
+      width: 8.25rem;
+      height: 8.25rem;
+    }
+
+    .upcoming-sub {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .reader__step span {
+      display: none;
+    }
+
+    .reader__rail-list li {
+      width: 3.7rem;
+    }
+
+    .lightbox__source span {
+      display: none;
+    }
+  }
+</style>

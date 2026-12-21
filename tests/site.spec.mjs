@@ -68,11 +68,15 @@ async function open(context, path, errors, waitUntil = 'networkidle') {
 const routes = [
   '/',
   '/notes/',
+  '/notes/games101/',
+  '/notes/pytorch/',
+  '/notes/games202/',
   '/logs/',
   '/logs/2026-12-21-my-first-log/',
   '/logs/2026-12-21/',
   '/archive/',
   '/about/',
+  '/2027/',
 ];
 
 console.log('\nH·T Log 网站验收\n');
@@ -82,6 +86,10 @@ await test('构建产物：页面、RSS、站点地图、搜索索引与社交�
     'index.html',
     '404.html',
     'notes/index.html',
+    'notes/games101/index.html',
+    'notes/pytorch/index.html',
+    'notes/games202/index.html',
+    '2027/index.html',
     'logs/index.html',
     'archive/index.html',
     'about/index.html',
@@ -96,6 +104,15 @@ await test('构建产物：页面、RSS、站点地图、搜索索引与社交�
     'logs/2026-12-21-my-first-log/index.html',
   ];
   for (const file of expected) assert.ok(existsSync(join(dist, file)), `缺少 dist/${file}`);
+
+  // 手写笔记原图与缩略图：Games101 13 页 + PyTorch 6 页。
+  for (const [slug, count] of [['games101', 13], ['pytorch', 6]]) {
+    for (let page = 1; page <= count; page += 1) {
+      const name = `page-${String(page).padStart(2, '0')}`;
+      assert.ok(existsSync(join(dist, 'notes', slug, `${name}.jpg`)), `缺少 ${slug} 原图 ${name}.jpg`);
+      assert.ok(existsSync(join(dist, 'notes', slug, 'thumbs', `${name}.webp`)), `缺少 ${slug} 缩略图 ${name}.webp`);
+    }
+  }
 
   const index = JSON.parse(readFileSync(join(dist, 'search-index.json'), 'utf8'));
   assert.equal(index.length, 2);
@@ -132,7 +149,7 @@ await test('站内链接与静态资源没有断链', async () => {
     }
   };
   walk(dist);
-  assert.equal(htmlFiles.length, 8);
+  assert.equal(htmlFiles.length, 12);
   const broken = [];
   for (const file of htmlFiles) {
     const html = readFileSync(file, 'utf8');
@@ -234,6 +251,8 @@ await test('首页封面：左侧欢迎语与研究方向，右侧竖排笔记�
   assert.ok(directionBoxes[0].x > 720, '四个方向应位于封面右半侧');
   assert.equal(await page.locator('.directions__nav .direction').count(), 0, '旧的横向四个方向栏应由封面右侧菜单取代');
   assert.equal(await page.locator('header .site-nav a[href="/notes/"]').count(), 1, '顶部导航应包含笔记库');
+  assert.equal(await page.locator('header .site-nav a[href="/2027/"]').count(), 1, '顶部导航应包含 2027 计划');
+  assert.equal(await page.locator('.hero__actions a[href="/2027/"]').count(), 1, '封面应有 2027 清单入口');
   assert.equal(await page.locator('.recent__grid .log-card').count(), 2, '应展示两篇真实日志');
   assert.equal(await page.locator('.recent__grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), 2);
 
@@ -298,23 +317,180 @@ await test('深色模式：左侧研究方向名片保持浅色纸张与清晰�
   await context.close();
 });
 
-await test('笔记库：导航与封面按钮可进入，Games202 课程抽屉自动显示', async () => {
+await test('笔记库书架：Games101、PyTorch 与即将更新的 Games202 三个课程入口', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
   const errors = [];
   const { page, response } = await open(context, '/notes/', errors);
   assert.equal(response.status(), 200);
   assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ''), '笔记库.');
   assert.equal(await page.locator('.site-nav__link[href="/notes/"]').getAttribute('aria-current'), 'page');
-  const courses = page.locator('.course');
-  assert.ok((await courses.count()) >= 1);
-  const games = page.locator('.course').first();
-  assert.equal((await games.locator('.course__title h2').innerText()).trim(), 'Games202');
-  assert.ok((await games.locator('.course__title p').innerText()).includes('课程学习笔记'));
-  const meta = await page.locator('.notes-hero__meta').innerText();
-  assert.ok(/01\s*门课程/.test(meta.replace(/\s+/g, ' ')) || /门课程/.test(meta));
-  assert.ok(meta.includes('门课程') && meta.includes('篇笔记'));
-  assert.equal(await games.locator('.course__count').count(), 1);
+  const cards = page.locator('.shelf-card');
+  assert.equal(await cards.count(), 3);
+  const names = (await cards.locator('.shelf-card__body h2').allInnerTexts()).map((text) => text.trim());
+  assert.deepEqual(names, ['Games101', 'PyTorch', 'Games202']);
+  const hrefs = await cards.locator('.shelf-card__link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  assert.deepEqual(hrefs, ['/notes/games101/', '/notes/pytorch/', '/notes/games202/']);
+  assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-status'))), ['available', 'available', 'upcoming']);
+  assert.deepEqual((await cards.locator('.shelf-card__badge').allInnerTexts()).map((text) => text.trim()), ['13 页', '06 页', '即将更新']);
+  assert.equal(await cards.locator('.shelf-card__thumb').count(), 2);
+  const firstCover = cards.first().locator('.shelf-card__thumb');
+  await page.waitForFunction(() => {
+    const image = document.querySelector('.shelf-card__thumb');
+    return Boolean(image && image.complete && image.naturalWidth > 0);
+  });
+  assert.ok((await firstCover.getAttribute('src')).endsWith('/notes/games101/thumbs/page-01.webp'));
+  assert.ok((await firstCover.evaluate((img) => img.naturalWidth)) > 0);
+  assert.ok((await cards.nth(2).innerText()).includes('即将更新'));
+  const meta = (await page.locator('.notes-hero__meta').innerText()).replace(/\s+/g, ' ');
+  assert.ok(meta.includes('03') && meta.includes('门课程') && meta.includes('19') && meta.includes('页手写笔记'));
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await test('手写笔记图册：翻页、键盘、缩略图、原图与深链接', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1050 }, colorScheme: 'light' });
+  const errors = [];
+  const { page, response } = await open(context, '/notes/games101/', errors);
+  assert.equal(response.status(), 200);
+  assert.equal((await page.locator('.gallery-hero__title').innerText()).replace(/\s+/g, ''), 'Games101.');
+  assert.equal(await page.locator('.reader__thumb').count(), 13);
+  assert.equal(await page.locator('.reader__thumb.is-active').count(), 1);
+  const main = page.locator('[data-main-image]');
+  const waitForOriginal = async (file) => {
+    await page.waitForFunction(
+      ([selector, expected]) => {
+        const img = document.querySelector(selector);
+        return Boolean(img && img.complete && img.naturalWidth === 1080 && img.getAttribute('src').endsWith(expected));
+      },
+      ['[data-main-image]', `/notes/games101/${file}`],
+    );
+  };
+  await waitForOriginal('page-01.jpg');
+  assert.equal((await main.getAttribute('width')), '1080');
+  assert.equal((await page.locator('[data-prev]').first().isDisabled()), true);
+  assert.equal((await page.locator('[data-next]').first().isDisabled()), false);
+  assert.equal((await page.locator('[data-counter]').innerText()).trim(), '01');
+
+  await page.locator('[data-next]').first().click();
+  await waitForOriginal('page-02.jpg');
+  assert.equal((await page.locator('[data-counter]').innerText()).trim(), '02');
+  assert.equal((await page.locator('[data-current-number]').innerText()).trim(), '02');
+  assert.equal(await page.locator('.reader__thumb').nth(1).getAttribute('aria-current'), 'true');
+  assert.ok(await page.locator('.reader__original').getAttribute('href') === '/notes/games101/page-02.jpg' || (await page.locator('.reader__original').getAttribute('href')).endsWith('/notes/games101/page-02.jpg'));
+  assert.equal((await main.getAttribute('alt')), 'Games101 手写笔记第 2 页');
+
+  await page.keyboard.press('ArrowRight');
+  await waitForOriginal('page-03.jpg');
+  assert.equal((await page.locator('[data-counter]').innerText()).trim(), '03');
+
+  await page.locator('.reader__thumb').nth(12).click();
+  await waitForOriginal('page-13.jpg');
+  assert.equal((await page.locator('[data-counter]').innerText()).trim(), '13');
+  assert.equal(await page.locator('[data-next]').first().isDisabled(), true);
+  assert.equal(new URL(page.url()).hash, '#page-13');
+
+  await page.keyboard.press('Home');
+  await waitForOriginal('page-01.jpg');
+  assert.equal(new URL(page.url()).hash, '#page-01');
+  assert.deepEqual(errors, []);
+  await page.close();
+
+  const deep = await open(context, '/notes/pytorch/#page-06', errors);
+  assert.equal((await deep.page.locator('.gallery-hero__title').innerText()).replace(/\s+/g, ''), 'PyTorch.');
+  assert.equal(await deep.page.locator('.reader__thumb').count(), 6);
+  await deep.page.waitForFunction(() => {
+    const img = document.querySelector('[data-main-image]');
+    return Boolean(img && img.complete && img.naturalWidth === 1080 && img.getAttribute('src').endsWith('/notes/pytorch/page-06.jpg'));
+  });
+  assert.equal((await deep.page.locator('[data-counter]').innerText()).trim(), '06');
+  assert.equal(await deep.page.locator('.reader__thumb').nth(5).getAttribute('aria-current'), 'true');
+  await deep.page.close();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await test('原图查看器：点击放大、缩放、在弹层中翻页与 Esc 关闭', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
+  const errors = [];
+  const { page } = await open(context, '/notes/games101/#page-02', errors);
+  const dialog = page.locator('dialog[data-lightbox]');
+  await page.waitForFunction(() => {
+    const img = document.querySelector('[data-main-image]');
+    return Boolean(img && img.complete && img.naturalWidth === 1080);
+  });
+  assert.equal(await dialog.evaluate((el) => el.open), false);
+  await page.locator('[data-lightbox-open]').click();
+  assert.equal(await dialog.evaluate((el) => el.open), true);
+  const lightboxImage = page.locator('[data-lightbox-image]');
+  await page.waitForFunction(() => {
+    const img = document.querySelector('[data-lightbox-image]');
+    return Boolean(img && img.complete && img.naturalWidth === 1080);
+  });
+  assert.ok((await lightboxImage.getAttribute('src')).endsWith('/notes/games101/page-02.jpg'));
+  assert.equal((await page.locator('[data-lightbox-counter]').innerText()).trim(), '02');
+  assert.equal((await page.locator('[data-zoom-label]').innerText()).trim(), '100%');
+  const width100 = await lightboxImage.evaluate((img) => img.getBoundingClientRect().width);
+  await page.locator('[data-zoom-in]').click();
+  await page.waitForTimeout(380);
+  assert.equal((await page.locator('[data-zoom-label]').innerText()).trim(), '125%');
+  const width125 = await lightboxImage.evaluate((img) => img.getBoundingClientRect().width);
+  assert.ok(width125 > width100 * 1.2, '放大后图片应更宽');
+  await page.locator('[data-zoom-out]').click();
+  await page.locator('[data-zoom-out]').click();
+  assert.equal((await page.locator('[data-zoom-label]').innerText()).trim(), '75%');
+  await page.locator('[data-zoom-in]').click();
+  await page.locator('[data-lightbox-next]').click();
+  await page.waitForFunction(() => {
+    const img = document.querySelector('[data-lightbox-image]');
+    return Boolean(img && img.complete && img.naturalWidth === 1080 && img.getAttribute('src').endsWith('/notes/games101/page-03.jpg'));
+  });
+  assert.equal((await page.locator('[data-lightbox-counter]').innerText()).trim(), '03');
+  assert.ok((await page.locator('[data-main-image]').getAttribute('src')).endsWith('/notes/games101/page-03.jpg'));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  assert.equal(await dialog.evaluate((el) => el.open), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await test('Games202 预留位置：即将更新页面与返回笔记库入口', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
+  const { page, response } = await open(context, '/notes/games202/');
+  assert.equal(response.status(), 200);
+  assert.equal((await page.locator('.upcoming-title').innerText()).replace(/\s+/g, ''), 'Games202.');
+  const text = (await page.locator('.upcoming-card').innerText()).replace(/\s+/g, ' ');
+  for (const phrase of ['实时渲染', '位置已预留', '即将更新', '下一门课程的笔记位置已经留好']) {
+    assert.ok(text.includes(phrase), `Games202 预留页缺少：${phrase}`);
+  }
+  assert.equal(await page.locator('[data-gallery-reader]').count(), 0);
+  assert.equal(await page.locator('.upcoming-actions a[href="/notes/"]').count(), 1);
+  await context.close();
+});
+
+await test('2027 计划：十件事按创造、山野、影像完整呈现', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, colorScheme: 'light' });
+  const { page, response } = await open(context, '/2027/');
+  assert.equal(response.status(), 200);
+  assert.equal((await page.locator('.plan-year').innerText()).trim(), '2027');
+  assert.ok((await page.locator('.plan-subtitle').innerText()).includes('TO-DO LIST'));
+  const headings = (await page.locator('.plan-section__head h2').allInnerTexts()).map((text) => text.trim());
+  assert.deepEqual(headings, ['创造', '山野', '影像']);
+  const numbers = (await page.locator('.plan-list__num').allInnerTexts()).map((text) => text.trim());
+  assert.deepEqual(numbers, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
+  const items = (await page.locator('.plan-list__text').allInnerTexts()).map((text) => text.trim());
+  assert.deepEqual(items, [
+    '手搓一个大规模三维重建',
+    '写一个渲染器',
+    '写个完备的八字排盘小程序',
+    '爬四姑娘山和哈巴雪山',
+    '成功跑一次半马',
+    '冲浪',
+    '帆船',
+    '学会飞穿越机',
+    '学会计算摄影',
+    '长焦拍一次星空',
+  ]);
+  assert.equal(await page.locator('.site-nav__link[href="/2027/"]').getAttribute('aria-current'), 'page');
   await context.close();
 });
 
@@ -330,8 +506,10 @@ await test('移动端：折叠菜单可打开、可按 Esc 关闭，导航链接
   await page.waitForTimeout(350);
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
   assert.equal(await nav.isVisible(), true);
-  const labels = (await nav.locator('.site-nav__link').allInnerTexts()).map((text) => text.replace(/\d+/g, '').trim());
-  assert.deepEqual(labels, ['首页', '笔记库', '日志', '归档', '关于']);
+  const labels = await nav.locator('.site-nav__link').evaluateAll((links) =>
+    links.map((link) => link.querySelector('span:last-child')?.textContent?.trim() ?? ''),
+  );
+  assert.deepEqual(labels, ['首页', '笔记库', '日志', '归档', '2027 计划', '关于']);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(350);
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');

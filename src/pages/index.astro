@@ -122,6 +122,10 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
             <span class="btn__label">关于我</span>
             <Icon name="arrow-right" size={17} />
           </a>
+          <a class="btn btn--text btn--plan" href={withBase('2027/')}>
+            <span class="btn__label">2027 清单</span>
+            <Icon name="arrow-up-right" size={16} />
+          </a>
         </div>
       </div>
 
@@ -504,6 +508,10 @@ const [beforeAccent, afterAccent] = secondLine.split(HERO.accentWord);
   .hero__actions .btn--primary {
     min-width: 9.1rem;
     padding-inline: 1.55rem;
+  }
+
+  .hero__actions .btn--plan {
+    color: var(--accent-deep);
   }
 
   /* ---------- Right-hand cover menu ---------- */

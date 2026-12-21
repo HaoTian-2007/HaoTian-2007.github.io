@@ -1,0 +1,433 @@
+---
+import Icon from '../../components/Icon.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const year = '2027';
+const sections = [
+  {
+    title: '创造',
+    en: 'Create',
+    items: ['手搓一个大规模三维重建', '写一个渲染器', '写个完备的八字排盘小程序'],
+  },
+  {
+    title: '山野',
+    en: 'Wild',
+    items: ['爬四姑娘山和哈巴雪山', '成功跑一次半马', '冲浪', '帆船', '学会飞穿越机'],
+  },
+  {
+    title: '影像',
+    en: 'Image',
+    items: ['学会计算摄影', '长焦拍一次星空'],
+  },
+];
+let runningNumber = 0;
+const planSections = sections.map((section) => ({
+  ...section,
+  items: section.items.map((text) => ({
+    text,
+    number: String((runningNumber += 1)).padStart(2, '0'),
+  })),
+}));
+---
+
+<BaseLayout
+  title="2027 计划"
+  description="Hattie 的 2027 年度清单：创造、山野、影像。十件想在 2027 年完成的事。"
+>
+  <article class="plan-page">
+    <div class="container">
+      <div class="plan-sheet">
+        <header class="plan-head">
+          <div class="plan-year-row">
+            <h1 class="plan-year">{year}</h1>
+            <span class="plan-spark" aria-hidden="true"><Icon name="spark" size={34} /></span>
+          </div>
+          <p class="plan-subtitle"><span>TO-DO LIST</span><i aria-hidden="true">·</i><span>年度清单</span></p>
+          <div class="plan-rule" aria-hidden="true"><span></span></div>
+        </header>
+
+        <div class="plan-sections">
+          {
+            planSections.map((section) => (
+              <section class="plan-section" aria-labelledby={`plan-${section.en.toLowerCase()}`}>
+                <header class="plan-section__head">
+                  <h2 id={`plan-${section.en.toLowerCase()}`}>{section.title}</h2>
+                  <span aria-hidden="true">{section.en}</span>
+                  <i aria-hidden="true"></i>
+                </header>
+                <ol class="plan-list">
+                  {section.items.map((item) => (
+                    <li>
+                      <span class="plan-list__num" aria-hidden="true">{item.number}</span>
+                      <span class="plan-list__text">{item.text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))
+          }
+        </div>
+
+        <footer class="plan-foot">
+          <span class="plan-foot__line" aria-hidden="true"></span>
+          <span class="plan-foot__sign">Hattie’s list for {year}</span>
+          <span class="plan-foot__mark">H·T</span>
+        </footer>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .plan-page {
+    padding: clamp(2.1rem, 4.8vw, 4.4rem) 0 0;
+  }
+
+  .plan-sheet {
+    position: relative;
+    width: min(100%, 55rem);
+    margin-inline: auto;
+    padding: clamp(2rem, 5.4vw, 4.5rem) clamp(1.35rem, 6.4vw, 5.4rem) clamp(1.6rem, 3.4vw, 2.6rem);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 92% 5%, rgb(202 133 102 / 0.11), transparent 28%),
+      radial-gradient(circle at 6% 97%, rgb(82 137 121 / 0.085), transparent 31%),
+      linear-gradient(130deg, rgb(255 255 255 / 0.34), transparent 42%),
+      var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 1.35rem;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.2),
+      var(--shadow-card);
+  }
+
+  .plan-sheet::before {
+    content: '';
+    position: absolute;
+    top: 1.15rem;
+    right: 1.15rem;
+    bottom: 1.15rem;
+    left: 1.15rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+    border-radius: 0.8rem;
+    pointer-events: none;
+  }
+
+  .plan-sheet::after {
+    content: '2027';
+    position: absolute;
+    top: 50%;
+    right: -3.2rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(10rem, 27vw, 22rem);
+    font-weight: 500;
+    letter-spacing: -0.07em;
+    line-height: 1;
+    opacity: 0.028;
+    transform: rotate(90deg) translateX(50%);
+    transform-origin: right center;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .plan-head,
+  .plan-sections,
+  .plan-foot {
+    position: relative;
+    z-index: 1;
+  }
+
+  .plan-year-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .plan-year {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(5.4rem, 12vw, 9.25rem);
+    font-weight: 590;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+  }
+
+  .plan-spark {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: 0.45rem;
+    margin-right: clamp(0rem, 2vw, 1.5rem);
+    color: var(--accent);
+    animation: plan-spark 5.2s ease-in-out infinite alternate;
+  }
+
+  .plan-subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.38rem 0.72rem;
+    margin-top: 1.15rem;
+    color: var(--ink-muted);
+    line-height: 1.8;
+  }
+
+  .plan-subtitle span:first-child {
+    font-family: var(--font-mono);
+    font-size: clamp(0.69rem, 1.1vw, 0.79rem);
+    font-weight: 500;
+    letter-spacing: 0.235em;
+  }
+
+  .plan-subtitle i {
+    color: var(--accent);
+    font-style: normal;
+    opacity: 0.68;
+  }
+
+  .plan-subtitle span:last-child {
+    color: var(--ink-soft);
+    font-family: var(--font-serif);
+    font-size: clamp(0.98rem, 1.7vw, 1.16rem);
+    font-weight: 450;
+    letter-spacing: 0.15em;
+  }
+
+  .plan-rule {
+    position: relative;
+    height: 1px;
+    margin-top: 1.65rem;
+    background: var(--line-strong);
+    opacity: 0.72;
+  }
+
+  .plan-rule span {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 4.4rem;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+  .plan-section {
+    padding-top: clamp(2rem, 4vw, 2.85rem);
+  }
+
+  .plan-section + .plan-section {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .plan-section__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.68rem;
+  }
+
+  .plan-section__head h2 {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.26rem, 2.1vw, 1.48rem);
+    font-weight: 560;
+    letter-spacing: 0.13em;
+    line-height: 1.55;
+  }
+
+  .plan-section__head span {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: 440;
+    letter-spacing: 0.025em;
+  }
+
+  .plan-section__head i {
+    flex: 1;
+    height: 1px;
+    margin-left: 0.35rem;
+    background: linear-gradient(90deg, var(--line), transparent);
+    opacity: 0.7;
+  }
+
+  .plan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: clamp(0.85rem, 1.8vw, 1.2rem);
+    list-style: none;
+  }
+
+  .plan-list li {
+    display: grid;
+    grid-template-columns: clamp(2.35rem, 4vw, 3rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.65rem;
+    padding: clamp(0.42rem, 1vw, 0.6rem) 0;
+  }
+
+  .plan-list__num {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: clamp(0.86rem, 1.45vw, 1rem);
+    font-style: italic;
+    font-weight: 460;
+    letter-spacing: 0.035em;
+    line-height: 1.7;
+    opacity: 0.78;
+  }
+
+  .plan-list__text {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.16rem, 2.5vw, 1.52rem);
+    font-weight: 500;
+    line-height: 1.68;
+    letter-spacing: 0.055em;
+    transition:
+      color 0.24s ease,
+      transform 0.38s var(--ease-out);
+  }
+
+  .plan-list li:hover .plan-list__text {
+    color: var(--accent-deep);
+    transform: translateX(4px);
+  }
+
+  .plan-list li:hover .plan-list__num {
+    color: var(--accent-deep);
+    opacity: 1;
+  }
+
+  .plan-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: clamp(2.2rem, 4.2vw, 3.3rem);
+  }
+
+  .plan-foot__line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-strong));
+  }
+
+  .plan-foot__sign {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-style: italic;
+    font-weight: 440;
+    letter-spacing: 0.025em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .plan-foot__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.05rem;
+    height: 2.05rem;
+    color: #fff7e8;
+    background: var(--accent-deep);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    transform: rotate(-7deg);
+  }
+
+  :global([data-theme='dark']) .plan-foot__mark {
+    color: #20140f;
+    background: var(--accent-deep);
+  }
+
+  @keyframes plan-spark {
+    from {
+      opacity: 0.7;
+      transform: translateY(0) rotate(0deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-0.3rem) rotate(14deg);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .plan-page {
+      padding-top: 1.45rem;
+    }
+
+    .plan-sheet {
+      padding: 1.8rem 1.3rem 1.45rem;
+      border-radius: 1.05rem;
+    }
+
+    .plan-sheet::before {
+      inset: 0.58rem;
+      border-radius: 0.68rem;
+    }
+
+    .plan-year {
+      font-size: clamp(4.9rem, 23vw, 6.4rem);
+    }
+
+    .plan-spark {
+      width: 2.5rem;
+      height: 2.5rem;
+      margin-top: 0.25rem;
+      margin-right: 0.15rem;
+    }
+
+    .plan-subtitle {
+      margin-top: 0.88rem;
+    }
+
+    .plan-rule {
+      margin-top: 1.22rem;
+    }
+
+    .plan-section {
+      padding-top: 1.75rem;
+    }
+
+    .plan-section + .plan-section {
+      margin-top: 1.65rem;
+    }
+
+    .plan-section__head i {
+      display: none;
+    }
+
+    .plan-list {
+      margin-top: 0.72rem;
+    }
+
+    .plan-list li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 0.42rem;
+      padding: 0.43rem 0;
+    }
+
+    .plan-list__text {
+      font-size: clamp(1.1rem, 4.9vw, 1.28rem);
+      letter-spacing: 0.04em;
+      line-height: 1.72;
+    }
+
+    .plan-foot {
+      margin-top: 2rem;
+    }
+
+    .plan-foot__sign {
+      font-size: 0.86rem;
+    }
+  }
+</style>
