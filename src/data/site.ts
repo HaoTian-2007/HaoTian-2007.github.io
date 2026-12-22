@@ -39,11 +39,11 @@ export interface Category {
  */
 export const CATEGORIES: Category[] = [
   {
-    name: '文献阅读',
-    en: 'Reading Notes',
+    name: '项目记录',
+    en: 'Project Notes',
     tone: 'clay',
     icon: 'book-open',
-    description: '读一些乱七八糟的论文',
+    description: '拥有一些宏伟的愿望',
     prompt: '获得一些神秘idea',
   },
   {
@@ -55,8 +55,8 @@ export const CATEGORIES: Category[] = [
     prompt: '对不起我真的很喜欢纸笔...',
   },
   {
-    name: '实验记录',
-    en: 'Lab Notes',
+    name: '实验日志',
+    en: 'Lab Logs',
     tone: 'ochre',
     icon: 'flask',
     description: '给导儿打工中',
