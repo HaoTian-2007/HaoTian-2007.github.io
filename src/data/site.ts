@@ -125,7 +125,7 @@ export const ABOUT = {
 export const HERO = {
   eyebrow: "Hattie's logbook",
   // accentWord 必须是第二行标题里连续出现的词，它会用陶土红强调并加手绘下划线。
-  titleLines: ['Hi！这里是', 'HTLog。'],
+  titleLines: ['Hi！这里是', 'HTLog'],
   accentWord: 'HTLog',
-  quoteLines: ['料青山略输我峥嵘，', '判江河亦低我磅礴'],
+  quoteLines: ['料青山略输我峥嵘，' '判江河亦低我磅礴'],
 };
