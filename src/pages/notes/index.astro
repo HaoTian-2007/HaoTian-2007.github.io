@@ -14,7 +14,7 @@ const courseCount = COURSE_GALLERIES.length;
 
 <BaseLayout
   title={COURSE_LIBRARY.title}
-  description="H·T Log 的课程笔记库：Games101 与 PyTorch 手写笔记图册，以及即将更新的 Games202 课程笔记。"
+  description="H·T Log 的课程笔记库：Games101 与 PyTorch 手写笔记图册、即将更新的 Games202，以及项目学习笔记。"
 >
   <header class="notes-hero">
     <div class="container">
@@ -220,7 +220,7 @@ const courseCount = COURSE_GALLERIES.length;
 
   .shelf__grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.35rem;
     align-items: stretch;
   }
@@ -620,7 +620,7 @@ const courseCount = COURSE_GALLERIES.length;
     border-color: rgb(118 197 178 / 0.3);
   }
 
-  @media (max-width: 980px) {
+  @media (max-width: 1080px) {
     .shelf__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.15rem;

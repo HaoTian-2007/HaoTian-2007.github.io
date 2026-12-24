@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const notesRoot = join(root, 'public', 'notes');
 const manifestPath = join(root, 'src', 'data', 'course-notes.generated.json');
-const courses = ['games101', 'pytorch', 'games202'];
+const courses = ['games101', 'pytorch', 'games202', 'project-notes'];
 const imagePattern = /\.(jpe?g|png|webp)$/i;
 
 function pageNumber(filename) {

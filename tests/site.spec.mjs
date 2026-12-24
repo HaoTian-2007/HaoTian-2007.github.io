@@ -71,7 +71,10 @@ const routes = [
   '/notes/games101/',
   '/notes/pytorch/',
   '/notes/games202/',
+  '/notes/project-notes/',
   '/logs/',
+  '/logs/2026-12-22-letter/',
+  '/logs/2026-12-22-start-my-project/',
   '/logs/2026-12-21-my-first-log/',
   '/logs/2026-12-21/',
   '/archive/',
@@ -89,6 +92,7 @@ await test('构建产物：页面、RSS、站点地图、搜索索引与社交�
     'notes/games101/index.html',
     'notes/pytorch/index.html',
     'notes/games202/index.html',
+    'notes/project-notes/index.html',
     '2027/index.html',
     'logs/index.html',
     'archive/index.html',
@@ -102,6 +106,8 @@ await test('构建产物：页面、RSS、站点地图、搜索索引与社交�
     'favicon.svg',
     'logs/2026-12-21/index.html',
     'logs/2026-12-21-my-first-log/index.html',
+    'logs/2026-12-22-letter/index.html',
+    'logs/2026-12-22-start-my-project/index.html',
   ];
   for (const file of expected) assert.ok(existsSync(join(dist, file)), `缺少 dist/${file}`);
 
@@ -115,12 +121,16 @@ await test('构建产物：页面、RSS、站点地图、搜索索引与社交�
   }
 
   const index = JSON.parse(readFileSync(join(dist, 'search-index.json'), 'utf8'));
-  assert.equal(index.length, 2);
+  assert.equal(index.length, 4);
   assert.ok(index.some((entry) => entry.text.includes('包围盒') && entry.text.includes('参照物')));
   assert.ok(index.some((entry) => entry.text.includes('蓝色大肥鱼')));
+  assert.ok(index.some((entry) => entry.text.includes('实时光线追踪') && entry.text.includes('Games202')));
+  assert.ok(index.some((entry) => entry.text.includes('给去年自己的一封信')));
 
   const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
-  assert.equal((rss.match(/<item>/g) || []).length, 2);
+  assert.equal((rss.match(/<item>/g) || []).length, 4);
+  assert.ok(rss.includes('https://haotian-2007.github.io/logs/2026-12-22-letter/'));
+  assert.ok(rss.includes('https://haotian-2007.github.io/logs/2026-12-22-start-my-project/'));
   assert.ok(rss.includes('https://haotian-2007.github.io/logs/2026-12-21/'));
   assert.ok(rss.includes('https://haotian-2007.github.io/logs/2026-12-21-my-first-log/'));
   assert.ok(rss.includes('<language>zh-CN</language>'));
@@ -149,7 +159,7 @@ await test('站内链接与静态资源没有断链', async () => {
     }
   };
   walk(dist);
-  assert.equal(htmlFiles.length, 12);
+  assert.equal(htmlFiles.length, 15);
   const broken = [];
   for (const file of htmlFiles) {
     const html = readFileSync(file, 'utf8');
@@ -210,9 +220,9 @@ await test('首页封面：左侧欢迎语与研究方向，右侧竖排笔记�
   const { page } = await open(context, '/', errors);
 
   const heading = (await page.locator('h1').innerText()).replace(/\s+/g, '');
-  assert.equal(heading, 'Hi！这里是HTLog。');
+  assert.equal(heading, 'Hi！这里是HTLog');
   const quote = await page.locator('.hero__quote').innerText();
-  assert.ok(quote.includes('料青山略输我峥嵘，'));
+  assert.ok(quote.includes('料青山略输我峥嵘'));
   assert.ok(quote.includes('判江河亦低我磅礴'));
 
   const researchNote = page.locator('.research-note');
@@ -236,7 +246,7 @@ await test('首页封面：左侧欢迎语与研究方向，右侧竖排笔记�
   const directions = page.locator('.hero__menu .cover-direction');
   assert.equal(await directions.count(), 4);
   const directionLabels = (await directions.locator('.cover-direction__name').allInnerTexts()).map((text) => text.trim());
-  assert.deepEqual(directionLabels, ['文献阅读', '学习笔记', '实验记录', '思考复盘']);
+  assert.deepEqual(directionLabels, ['项目记录', '学习笔记', '实验日志', '思考复盘']);
   const directionBoxes = [];
   for (let index = 0; index < 4; index += 1) directionBoxes.push(await directions.nth(index).boundingBox());
   for (let index = 1; index < directionBoxes.length; index += 1) {
@@ -253,8 +263,8 @@ await test('首页封面：左侧欢迎语与研究方向，右侧竖排笔记�
   assert.equal(await page.locator('header .site-nav a[href="/notes/"]').count(), 1, '顶部导航应包含笔记库');
   assert.equal(await page.locator('header .site-nav a[href="/2027/"]').count(), 1, '顶部导航应包含 2027 计划');
   assert.equal(await page.locator('.hero__actions a[href="/2027/"]').count(), 1, '封面应有 2027 清单入口');
-  assert.equal(await page.locator('.recent__grid .log-card').count(), 2, '应展示两篇真实日志');
-  assert.equal(await page.locator('.recent__grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), 2);
+  assert.equal(await page.locator('.recent__grid .log-card').count(), 3, '应展示最近三篇真实日志');
+  assert.equal(await page.locator('.recent__grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), 3);
 
   const homeText = await page.locator('main').innerText();
   for (const oldText of ['把问题记下来', '让思考有迹可循', '知识的地图', '四条线索', 'Recorded with care', '好奇心是起点']) {
@@ -317,7 +327,7 @@ await test('深色模式：左侧研究方向名片保持浅色纸张与清晰�
   await context.close();
 });
 
-await test('笔记库书架：Games101、PyTorch 与即将更新的 Games202 三个课程入口', async () => {
+await test('笔记库书架：Games101、PyTorch、Games202 与新加入的项目学习笔记', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
   const errors = [];
   const { page, response } = await open(context, '/notes/', errors);
@@ -325,13 +335,13 @@ await test('笔记库书架：Games101、PyTorch 与即将更新的 Games202 三
   assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ''), '笔记库.');
   assert.equal(await page.locator('.site-nav__link[href="/notes/"]').getAttribute('aria-current'), 'page');
   const cards = page.locator('.shelf-card');
-  assert.equal(await cards.count(), 3);
+  assert.equal(await cards.count(), 4);
   const names = (await cards.locator('.shelf-card__body h2').allInnerTexts()).map((text) => text.trim());
-  assert.deepEqual(names, ['Games101', 'PyTorch', 'Games202']);
+  assert.deepEqual(names, ['Games101', 'PyTorch', 'Games202', '项目学习笔记']);
   const hrefs = await cards.locator('.shelf-card__link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-  assert.deepEqual(hrefs, ['/notes/games101/', '/notes/pytorch/', '/notes/games202/']);
-  assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-status'))), ['available', 'available', 'upcoming']);
-  assert.deepEqual((await cards.locator('.shelf-card__badge').allInnerTexts()).map((text) => text.trim()), ['13 页', '06 页', '即将更新']);
+  assert.deepEqual(hrefs, ['/notes/games101/', '/notes/pytorch/', '/notes/games202/', '/notes/project-notes/']);
+  assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-status'))), ['available', 'available', 'upcoming', 'upcoming']);
+  assert.deepEqual((await cards.locator('.shelf-card__badge').allInnerTexts()).map((text) => text.trim()), ['13 页', '06 页', '即将更新', '即将更新']);
   assert.equal(await cards.locator('.shelf-card__thumb').count(), 2);
   const firstCover = cards.first().locator('.shelf-card__thumb');
   await page.waitForFunction(() => {
@@ -341,8 +351,11 @@ await test('笔记库书架：Games101、PyTorch 与即将更新的 Games202 三
   assert.ok((await firstCover.getAttribute('src')).endsWith('/notes/games101/thumbs/page-01.webp'));
   assert.ok((await firstCover.evaluate((img) => img.naturalWidth)) > 0);
   assert.ok((await cards.nth(2).innerText()).includes('即将更新'));
+  const projectText = (await cards.nth(3).innerText()).replace(/\s+/g, ' ');
+  for (const phrase of ['项目学习笔记', '项目实践', '第一份项目学习笔记正在路上']) assert.ok(projectText.includes(phrase));
+  assert.equal(await cards.nth(3).getAttribute('data-tone'), 'plum');
   const meta = (await page.locator('.notes-hero__meta').innerText()).replace(/\s+/g, ' ');
-  assert.ok(meta.includes('03') && meta.includes('门课程') && meta.includes('19') && meta.includes('页手写笔记'));
+  assert.ok(meta.includes('04') && meta.includes('门课程') && meta.includes('19') && meta.includes('页手写笔记'));
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -453,7 +466,7 @@ await test('原图查看器：点击放大、缩放、在弹层中翻页与 Esc 
   await context.close();
 });
 
-await test('Games202 预留位置：即将更新页面与返回笔记库入口', async () => {
+await test('预留位置：Games202 与项目学习笔记的即将更新页面', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
   const { page, response } = await open(context, '/notes/games202/');
   assert.equal(response.status(), 200);
@@ -464,6 +477,19 @@ await test('Games202 预留位置：即将更新页面与返回笔记库入口',
   }
   assert.equal(await page.locator('[data-gallery-reader]').count(), 0);
   assert.equal(await page.locator('.upcoming-actions a[href="/notes/"]').count(), 1);
+  await page.close();
+
+  const project = await open(context, '/notes/project-notes/');
+  assert.equal(project.response.status(), 200);
+  assert.equal((await project.page.locator('.upcoming-title').innerText()).replace(/\s+/g, ''), '项目学习笔记.');
+  const projectCopy = (await project.page.locator('.upcoming-card').innerText()).replace(/\s+/g, ' ');
+  for (const phrase of ['项目实践', '位置已预留', '第一份项目学习笔记正在路上']) {
+    assert.ok(projectCopy.includes(phrase), `项目学习笔记预留页缺少：${phrase}`);
+  }
+  assert.equal(await project.page.locator('[data-gallery-reader]').count(), 0);
+  assert.equal(await project.page.locator('.site-nav__link[href="/notes/"]').getAttribute('aria-current'), 'page');
+  assert.equal(await project.page.locator('.upcoming-actions a[href="/notes/"]').count(), 1);
+  await project.page.close();
   await context.close();
 });
 
@@ -524,8 +550,8 @@ await test('日志页：方向筛选、标签筛选、组合为空与重置', as
   const { page } = await open(context, '/logs/', errors);
   const visibleCards = page.locator('[data-log]:visible');
   const titles = async () => (await visibleCards.locator('.log-card__title').allInnerTexts()).map((text) => text.trim());
-  assert.equal(await visibleCards.count(), 2);
-  assert.equal((await page.locator('[data-result-count]').innerText()).trim(), '共 2 篇记录');
+  assert.equal(await visibleCards.count(), 4);
+  assert.equal((await page.locator('[data-result-count]').innerText()).trim(), '共 4 篇记录');
 
   await page.locator('[data-filter-category="实验记录"]').click();
   assert.deepEqual(await titles(), ['一些科研进展']);
@@ -533,7 +559,7 @@ await test('日志页：方向筛选、标签筛选、组合为空与重置', as
   assert.equal(new URL(page.url()).searchParams.get('category'), '实验记录');
 
   await page.locator('[data-filter-category="all"]').click();
-  assert.equal(await visibleCards.count(), 2);
+  assert.equal(await visibleCards.count(), 4);
   assert.equal(new URL(page.url()).search, '');
 
   await page.locator('[data-filter-tag="科研日志"]').click();
@@ -546,7 +572,7 @@ await test('日志页：方向筛选、标签筛选、组合为空与重置', as
   assert.equal((await page.locator('[data-result-count]').innerText()).trim(), '没有匹配的记录');
 
   await page.locator('[data-reset-filters]').click();
-  assert.equal(await visibleCards.count(), 2);
+  assert.equal(await visibleCards.count(), 4);
   assert.equal(new URL(page.url()).search, '');
   assert.equal(await page.locator('[data-filter-category="all"]').getAttribute('aria-pressed'), 'true');
   assert.deepEqual(errors, []);
@@ -569,14 +595,14 @@ await test('日志页：全文检索、多关键词、空结果、Esc 清空与 
   assert.deepEqual(await titles(), ['一些科研进展']);
 
   await input.fill('蓝色大肥鱼');
-  assert.deepEqual(await titles(), ['我的网站出生了！']);
+  assert.deepEqual(await titles(), ['开始做我的小项目了！', '我的网站出生了！']);
 
   await input.fill('绝对不存在的关键词xyz');
   assert.equal(await page.locator('[data-empty]').isVisible(), true);
 
   await page.keyboard.press('Escape');
   assert.equal(await input.inputValue(), '');
-  assert.equal(await page.locator('[data-log]:visible').count(), 2);
+  assert.equal(await page.locator('[data-log]:visible').count(), 4);
 
   await page.locator('.page-hero__title').click();
   await page.keyboard.press('/');
@@ -660,11 +686,13 @@ await test('归档与关于：年份分组、条目数量、GitHub 入口正确'
   const archive = await open(context, '/archive/');
   assert.equal(await archive.page.locator('.year-group').count(), 1);
   assert.equal((await archive.page.locator('.year-heading__number').innerText()).trim(), '2026');
-  assert.equal(await archive.page.locator('.entry').count(), 2);
+  assert.equal(await archive.page.locator('.entry').count(), 4);
   assert.ok((await archive.page.locator('.archive-hero__meta').innerText()).includes('2026 年'));
   const archiveLinks = await archive.page.locator('.entry__link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert.ok(archiveLinks.includes('/logs/2026-12-21/'));
   assert.ok(archiveLinks.includes('/logs/2026-12-21-my-first-log/'));
+  assert.ok(archiveLinks.includes('/logs/2026-12-22-letter/'));
+  assert.ok(archiveLinks.includes('/logs/2026-12-22-start-my-project/'));
   await archive.page.close();
 
   const about = await open(context, '/about/');

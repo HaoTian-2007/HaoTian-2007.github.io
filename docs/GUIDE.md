@@ -120,24 +120,25 @@ sample: false
 
 ### 笔记库：手写图册与文字手记
 
-首页右侧的橙色 **笔记库** 按钮、顶部导航或页脚都会打开 <https://haotian-2007.github.io/notes/>。现在书架上有三本课程：
+首页右侧的橙色 **笔记库** 按钮、顶部导航或页脚都会打开 <https://haotian-2007.github.io/notes/>。现在书架上有四本笔记：
 
 | 课程 | 地址 | 目前的状态 |
 | --- | --- | --- |
 | Games101 | `/notes/games101/` | 已收录 `D:\Games101` 中的 13 页手写笔记原图，并有配套缩略图 |
 | PyTorch | `/notes/pytorch/` | 已收录 `D:\Pytorch` 中的 6 页手写笔记原图，并有配套缩略图 |
 | Games202 | `/notes/games202/` | 已预留位置，显示「即将更新 / 位置已预留」，过两天直接补图即可 |
+| 项目学习笔记 | `/notes/project-notes/` | 新增的第四本笔记，位置已预留；把项目实践中的学习图片上传到 `public/notes/project-notes/` 就会自动上架 |
 
 **怎样读图册：** 打开课程后，左侧（手机上是顶部横向条）是页目录缩略图；点「上一页 / 下一页」、点缩略图，或按键盘 `←` `→` 都能翻页，`Home` / `End` 可跳首尾。点击正文图片会进入高清原图查看器，可用 `＋` `−` 或键盘 `+` `-` 缩放，在弹层里继续翻页，按 `Esc` 关闭。每页也可以点「查看原图」在新标签页打开。网址末尾的 `#page-03` 可以直达第 3 页，方便收藏。
 
 **以后怎样自己更新图片笔记（GitHub 网页即可，不用改代码）：**
 
-1. 打开 GitHub 仓库的 [`public/notes/games202`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/tree/main/public/notes/games202) 文件夹（更新已有课程就去 `games101` 或 `pytorch`）。
+1. 打开 GitHub 仓库的 [`public/notes/games202`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/tree/main/public/notes/games202) 或 [`public/notes/project-notes`](https://github.com/HaoTian-2007/HaoTian-2007.github.io/tree/main/public/notes/project-notes) 文件夹（更新已有课程就去 `games101` 或 `pytorch`）。
 2. 点右上角 **Add file → Upload files**。
-3. 把 `D:\Games202` 里的 `.jpg` / `.jpeg` / `.png` / `.webp` 图片直接拖进页面。文件名里带页码即可，例如 `p1.jpg`、`p2.jpg`…`p10.jpg` 或 `01.jpg`、`02.jpg`…，系统会按数字自然排序。一次可以选择多张图片一起上传。
+3. 把对应文件夹里的 `.jpg` / `.jpeg` / `.png` / `.webp` 图片直接拖进页面。文件名里带页码即可，例如 `p1.jpg`、`p2.jpg`…`p10.jpg` 或 `01.jpg`、`02.jpg`…，系统会按数字自然排序。一次可以选择多张图片一起上传。
 4. 等图片列表加载完，点绿色 **Commit changes**，选择直接提交到 `main`。
 5. GitHub Actions 会自动运行 `scripts/prepare-course-notes.mjs`：为每张原图生成 360px 宽的 `.webp` 缩略图、读取真实宽高、统计页数。无需你制作缩略图、无需修改 `src/data/course-notes.ts`、无需填写任何表格。
-6. 等 Actions 变绿后刷新 <https://haotian-2007.github.io/notes/>：Games202 会自动从「即将更新」变成可翻阅的图册，封面出现第一页缩略图，页数、笔记库总页数与 `/notes/games202/` 阅读器全部自动更新。
+6. 等 Actions 变绿后刷新 <https://haotian-2007.github.io/notes/>：对应课程会自动从「即将更新」变成可翻阅的图册，封面出现第一页缩略图，页数、笔记库总页数与图册阅读器全部自动更新。
 
 几个小提示：原图不要改名成带空格的名字，页码数字放在文件名里即可；以后追加新一页，只需上传下一个编号（例如已有到 `p13.jpg`，就上传 `p14.jpg`）；删除 GitHub 文件夹里的某张原图，下次构建它就会从图册中消失。当前自动整理支持 `.jpg`、`.jpeg`、`.png`、`.webp`。
 

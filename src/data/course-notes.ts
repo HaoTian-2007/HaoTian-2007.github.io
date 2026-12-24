@@ -69,6 +69,15 @@ const catalog: CatalogEntry[] = [
     upcomingSubtitle: '实时渲染 · 即将更新',
     upcomingDescription: '下一门课程的笔记位置已经留好，很快就会在这里更新。',
   },
+  {
+    slug: 'project-notes',
+    name: '项目学习笔记',
+    tone: 'plum',
+    subtitle: '项目实践 · 学习笔记',
+    description: '把做项目时学到的知识、方法与踩过的坑，都记在这里。',
+    upcomingSubtitle: '项目实践 · 即将开始',
+    upcomingDescription: '新的笔记位置已经留好，第一份项目学习笔记正在路上。',
+  },
 ];
 
 export const COURSE_GALLERIES: CourseGallery[] = catalog.map((course) => {
